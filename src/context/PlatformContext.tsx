@@ -172,16 +172,85 @@ interface PlatformContextType {
 
 const PlatformContext = createContext<PlatformContextType | undefined>(undefined);
 
+type ActivePageType =
+  | 'home'
+  | 'estates'
+  | 'properties'
+  | 'for-developers'
+  | 'how-it-works'
+  | 'about'
+  | 'developer-login';
+
+function parseLocationRoute(): {
+  environment: 'MARKETPLACE' | 'WORKSPACE';
+  page: ActivePageType;
+} {
+  if (typeof window === 'undefined') {
+    return { environment: 'MARKETPLACE', page: 'home' };
+  }
+
+  const rawHash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+  const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').trim().toLowerCase();
+  const route = rawHash || rawPath;
+
+  switch (route) {
+    case 'workspace':
+    case 'workspaces':
+    case 'admin':
+      return { environment: 'WORKSPACE', page: 'home' };
+    case 'developer-login':
+    case 'developers-portal':
+    case 'developer-portal':
+    case 'portal':
+      return { environment: 'MARKETPLACE', page: 'developer-login' };
+    case 'for-developers':
+    case 'developers':
+      return { environment: 'MARKETPLACE', page: 'for-developers' };
+    case 'estates':
+      return { environment: 'MARKETPLACE', page: 'estates' };
+    case 'properties':
+      return { environment: 'MARKETPLACE', page: 'properties' };
+    case 'how-it-works':
+      return { environment: 'MARKETPLACE', page: 'how-it-works' };
+    case 'about':
+      return { environment: 'MARKETPLACE', page: 'about' };
+    default:
+      return { environment: 'MARKETPLACE', page: 'home' };
+  }
+}
+
 export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const initialRoute = parseLocationRoute();
+
   // Environments & Roles
-  const [currentEnvironment, setCurrentEnvironment] = useState<'MARKETPLACE' | 'WORKSPACE'>('MARKETPLACE');
+  const [currentEnvironment, setCurrentEnvironment] = useState<'MARKETPLACE' | 'WORKSPACE'>(
+    initialRoute.environment
+  );
   const [currentRole, setCurrentRole] = useState<UserRole>('SUPER_ADMIN');
   const [activeDeveloperId, setActiveDeveloperId] = useState<string>('dev-grandview');
   const [activeEstateId, setActiveEstateId] = useState<string>('estate-velvet-villa');
   const [selectedMarketplaceEstateId, setSelectedMarketplaceEstateId] = useState<string | null>(null);
-  const [activePage, setActivePage] = useState<'home' | 'estates' | 'properties' | 'for-developers' | 'how-it-works' | 'about' | 'developer-login'>('home');
+  const [activePage, setActivePage] = useState<ActivePageType>(initialRoute.page);
   const [authenticatedDeveloperId, setAuthenticatedDeveloperId] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // Sync browser back/forward and direct hash navigation
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const parsed = parseLocationRoute();
+      setCurrentEnvironment(parsed.environment);
+      setActivePage(parsed.page);
+      setSelectedMarketplaceEstateId(null);
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
+
+  // URL routing is managed centrally by App.tsx to support role-guarded SPA paths.
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -557,8 +626,28 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     showToast(
       'success',
       'Enquiry Dispatched Directly to Developer',
-      `Thank you ${data.fullName}. Your enquiry has been received by ${estate.developerName}. An authorized sales officer will reach out.`
+      `Thank you ${data.fullName}. Your enquiry has been received by ${estate.developerName}, and ShieldNet AI Lead Agent has sent an automatic follow-up summary.`
     );
+
+    // Record visitor enquiry + trigger live AI Automatic Follow-Up notification in PostgreSQL
+    fetch('/api/public/visitor-event', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'ShieldNetHub',
+      },
+      body: JSON.stringify({
+        visitorSessionId: `enq-${Date.now()}`,
+        visitorName: data.fullName,
+        visitorContact: data.email || data.phone,
+        pageVisited: `/estates/${estate.slug}`,
+        estateId: estate.id,
+        estateName: estate.name,
+        developerId: estate.developerId,
+        eventType: 'ENQUIRY_SUBMITTED',
+        triggerAiFollowup: true,
+      }),
+    }).catch(() => {});
   };
 
   const scheduleViewingAppointment = (data: {
@@ -625,6 +714,26 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       'Inspection Appointment Confirmed',
       `Viewing booked for ${data.date} at ${data.time}. Gate clearance details sent to ${data.leadPhone}.`
     );
+
+    // Record site viewing booking + trigger automatic AI lead follow-up notification
+    fetch('/api/public/visitor-event', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'ShieldNetHub',
+      },
+      body: JSON.stringify({
+        visitorSessionId: `view-${Date.now()}`,
+        visitorName: data.leadName,
+        visitorContact: data.leadPhone || data.leadEmail,
+        pageVisited: `/estates/${estate.slug}`,
+        estateId: estate.id,
+        estateName: estate.name,
+        developerId: estate.developerId,
+        eventType: 'ENQUIRY_SUBMITTED',
+        triggerAiFollowup: true,
+      }),
+    }).catch(() => {});
   };
 
   // Workflow 4 & 5: Sales CRM
@@ -1049,7 +1158,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const response = await fetch('/api/gemini/agent-execute', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'ShieldNetHub',
+        },
         body: JSON.stringify({
           agentType,
           prompt,

@@ -29,27 +29,34 @@ if (apiKey) {
   });
 }
 
+import { isDatabaseConfigured } from './src/db/index.ts';
+import {
+  createAuthAndWorkspaceRouter,
+  attachSession,
+  requireAuth,
+  ensureAuthSeeded,
+} from './src/server/authRoutes.ts';
+
+app.set('trust proxy', 1);
+
+// Mount Unified Authentication, Session & Multi-Tenant Workspace APIs
+app.use('/api', createAuthAndWorkspaceRouter());
+
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (_req, res) => {
+  await ensureAuthSeeded();
+  const dbStatus = isDatabaseConfigured();
   res.json({
     status: 'ok',
     service: 'ShieldNet Hub Core API',
     geminiConfigured: !!aiClient,
+    databaseConfigured: dbStatus,
     timestamp: new Date().toISOString(),
   });
 });
 
-// Guardrail & Token-Cost Proxy Middleware (Part 10.1)
-interface GuardrailCheckRequest {
-  agentName: string;
-  developerId?: string;
-  userId?: string;
-  actionType: string;
-  payload: any;
-}
-
-// AI Agent Execution Route with Server-Side Guardrails
-app.post('/api/gemini/agent-execute', async (req, res) => {
+// AI Agent Execution Route with Server-Side Auth, Tenant Isolation & Guardrails
+app.post('/api/gemini/agent-execute', attachSession, requireAuth, async (req, res) => {
   try {
     const {
       agentType,
@@ -59,6 +66,18 @@ app.post('/api/gemini/agent-execute', async (req, res) => {
       estateId,
       userRole,
     } = req.body;
+
+    // Enforce backend tenant authorization when developerId is specified
+    const auth = req.auth!;
+    if (developerId && !auth.roles.includes('PLATFORM_ADMIN')) {
+      const allowedDevIds = auth.memberships.map((m) => m.developerId);
+      if (allowedDevIds.length > 0 && !allowedDevIds.includes(developerId)) {
+        return res.status(403).json({
+          error: 'TENANT_ISOLATION_VIOLATION',
+          message: 'AI agent execution blocked: requested developer workspace is outside your authorised tenant scope.',
+        });
+      }
+    }
 
     // Server-side Guardrail check
     // Business rules:

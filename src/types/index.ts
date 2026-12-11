@@ -60,6 +60,31 @@ export interface InfrastructureItem {
   notes: string;
 }
 
+export type EstateDocumentCategory =
+  | 'LAND_PAPERS'
+  | 'LAYOUT'
+  | 'TDP'
+  | 'BUILDING_PLAN'
+  | 'SURVEY_PLAN'
+  | 'APPROVAL';
+
+export interface EstateDocument {
+  id: string;
+  title: string;
+  category: EstateDocumentCategory;
+  categoryLabel: string;
+  scope: 'ESTATE' | 'PLOT';
+  plotRef?: string;
+  registryRef: string;
+  issuingAuthority: string;
+  issueDate: string;
+  verifiedStatus: 'VERIFIED' | 'IN_PROGRESS';
+  verificationHash: string;
+  surveyorOrArchitect: string;
+  summary: string;
+  specifications: { label: string; value: string }[];
+}
+
 export interface Estate {
   id: string;
   developerId: string;
@@ -84,6 +109,7 @@ export interface Estate {
   soldPlots: number;
   approvedPaymentOptions: string[];
   developerVerified: boolean;
+  documents?: EstateDocument[];
 }
 
 export interface Plot {
@@ -101,6 +127,7 @@ export interface Plot {
   currentReservationId?: string;
   buyerName?: string;
   buyerId?: string;
+  documents?: EstateDocument[];
 }
 
 export interface LeadInteraction {

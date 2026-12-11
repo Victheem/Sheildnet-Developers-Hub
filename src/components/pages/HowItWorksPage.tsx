@@ -137,9 +137,9 @@ export const HowItWorksPage: React.FC = () => {
         {/* Bottom Interactive Navigation Banner */}
         <div className="mt-12 bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
-            <h4 className="text-lg font-bold text-slate-900 font-display">Experience the Platform in Action</h4>
+            <h4 className="text-lg font-bold text-slate-900 font-display">Explore Verified Estates & Plot Maps</h4>
             <p className="text-xs text-slate-500 mt-1">
-              Explore the interactive cadastral plot map or dive into the role workspaces.
+              Browse masterplanned estates, verify statutory documents, and inspect live cadastral demarcations.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -151,10 +151,10 @@ export const HowItWorksPage: React.FC = () => {
               <span>Explore Cadastral Plots</span>
             </button>
             <button
-              onClick={() => setCurrentEnvironment('WORKSPACE')}
+              onClick={() => setActivePage('estates')}
               className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <span>Enter Workspace Mode</span>
+              <span>Explore All Estates</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

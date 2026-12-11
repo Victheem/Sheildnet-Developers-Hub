@@ -1,426 +1,245 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { usePlatform } from '../../context/PlatformContext';
-import { UserRole } from '../../types';
+import { useTheme } from '../../context/ThemeContext';
 import {
   Shield,
-  Layers,
+  LogIn,
   ChevronDown,
+  LogOut,
+  LayoutGrid,
+  Menu,
+  X,
+  UserCheck,
   Building2,
   Users,
-  Briefcase,
-  DollarSign,
-  UserCheck,
-  TrendingUp,
-  Wrench,
-  ExternalLink,
-  Sparkles,
-  Maximize2,
-  Minimize2,
-  Lock,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface NavbarProps {
-  onOpenDeveloperModal: () => void;
-  activeNavSection: string;
-  setActiveNavSection: (section: string) => void;
+  currentPath: string;
+  onNavigate: (path: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  onOpenDeveloperModal,
-  activeNavSection,
-  setActiveNavSection,
-}) => {
-  const {
-    currentEnvironment,
-    setCurrentEnvironment,
-    currentRole,
-    setCurrentRole,
-    selectedMarketplaceEstateId,
-    setSelectedMarketplaceEstateId,
-    developers,
-    activeDeveloperId,
-    setActiveDeveloperId,
-    activePage,
-    setActivePage,
-    isFullscreen,
-    toggleFullscreen,
-  } = usePlatform();
+export const PLATFORM_LOGO_SRC = '/assets/aistudio/shieldnethub_logo_05f3e4df.jpg';
 
-  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
+  const { authenticated, user, workspaces, logout } = useAuth();
+  const { setSelectedMarketplaceEstateId } = usePlatform();
+  const { isDark, toggleTheme } = useTheme();
 
-  const roles: { role: UserRole; title: string; desc: string; icon: any }[] = [
-    {
-      role: 'SUPER_ADMIN',
-      title: 'ShieldNet Super Admin',
-      desc: 'Platform governance, developer approvals & AI controls',
-      icon: Shield,
-    },
-    {
-      role: 'DEVELOPER_ADMIN',
-      title: 'Developer Admin (Grandview)',
-      desc: 'Business HQ, Velvet Villa inventory & operations',
-      icon: Building2,
-    },
-    {
-      role: 'SALES_MANAGER',
-      title: 'Sales Manager',
-      desc: 'Pipeline oversight, lead assignment & reservation approvals',
-      icon: Briefcase,
-    },
-    {
-      role: 'PROPERTY_AGENT',
-      title: 'Property Agent (Chidi)',
-      desc: 'Assigned leads, viewing coordination & reservations',
-      icon: Users,
-    },
-    {
-      role: 'FINANCE_OFFICER',
-      title: 'Finance Officer (Amina)',
-      desc: 'Payment verification, receipt issuance & reconciliation',
-      icon: DollarSign,
-    },
-    {
-      role: 'BUYER',
-      title: 'Buyer (Dr. Emeka)',
-      desc: 'Property Passport ID, allocation status & payment schedule',
-      icon: UserCheck,
-    },
-    {
-      role: 'INVESTOR',
-      title: 'Investor (Alhaji Bashir)',
-      desc: 'Capital contributed, accrued return & distributions',
-      icon: TrendingUp,
-    },
-    {
-      role: 'ESTATE_MANAGER',
-      title: 'Estate Manager (Kabir)',
-      desc: 'Infrastructure progress, contractors & work orders',
-      icon: Wrench,
-    },
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  const navItems = [
+    { label: 'Home', path: '/' },
+    { label: 'Properties', path: '/properties' },
+    { label: 'Estates', path: '/estates' },
+    { label: 'About Us', path: '/about' },
+    { label: 'Contact', path: '/contact' },
   ];
 
-  const currentRoleInfo = roles.find((r) => r.role === currentRole) || roles[0];
+  const handleLinkClick = (path: string) => {
+    setSelectedMarketplaceEstateId(null);
+    setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+    onNavigate(path);
+  };
+
+  const handleLogout = async () => {
+    setProfileMenuOpen(false);
+    setMobileMenuOpen(false);
+    await logout();
+    onNavigate('/');
+  };
+
+  const getPrimaryWorkspaceRoute = () => {
+    if (workspaces.length > 1) return '/select-workspace';
+    return workspaces[0]?.route || '/account';
+  };
+
+  const isPathActive = (path: string) => {
+    if (path === '/') return currentPath === '/';
+    return currentPath === path;
+  };
 
   return (
-    <>
-      {/* Ecosystem Role Switcher Dock */}
-      <div className="bg-slate-900 text-slate-200 text-xs px-4 sm:px-8 lg:px-12 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 w-full">
-        <div className="flex items-center gap-3">
-          <span className="text-slate-400 font-medium">Platform Mode:</span>
-          <div className="flex items-center bg-slate-800/80 p-0.5 rounded-lg border border-slate-700">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 lg:px-12 py-2 w-full shadow-xs">
+      <div className="w-full flex items-center justify-between gap-4 lg:gap-8">
+        {/* Zone 1: Official ShieldNet Hub Platform Logo (Enlarged with Shining Pulse) */}
+        <button
+          onClick={() => handleLinkClick('/')}
+          className="logo-shine-pulse logo-surface flex items-center bg-white px-2.5 py-1 rounded-xl border border-sky-200/80 text-slate-900 transition-transform whitespace-nowrap shrink-0 text-left cursor-pointer"
+          aria-label="ShieldNet Hub Home"
+        >
+          <img
+            src={PLATFORM_LOGO_SRC}
+            alt="ShieldNet Hub — Powered by ShieldNetCore Technologies"
+            className="h-14 sm:h-16 w-auto object-contain rounded-lg"
+          />
+        </button>
+
+        {/* Zone 2: Properly Spread Public Navigation */}
+        <nav className="hidden lg:flex flex-1 max-w-3xl mx-auto items-center justify-evenly px-4 text-sm font-semibold text-slate-600">
+          {navItems.map((item) => (
             <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-              }}
-              className={`px-3 py-1 font-medium rounded-md transition-colors ${
-                currentEnvironment === 'MARKETPLACE'
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+              key={item.path}
+              onClick={() => handleLinkClick(item.path)}
+              className={`px-3 py-1.5 rounded-lg hover:text-sky-600 hover:bg-sky-50/70 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                isPathActive(item.path)
+                  ? 'text-sky-600 font-bold border-b-2 border-sky-600 rounded-b-none'
+                  : ''
               }`}
             >
-              Public Marketplace
+              {item.label}
             </button>
+          ))}
+        </nav>
+
+        {/* Zone 3: Dark Mode Toggle + Single Discreet Sign In Entry Point */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-2.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-sky-50 hover:border-sky-300 text-slate-700 hover:text-sky-600 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-slate-700" />
+            )}
+            <span className="hidden xl:inline">{isDark ? 'Light' : 'Dark'}</span>
+          </button>
+          {!authenticated ? (
             <button
-              onClick={() => setCurrentEnvironment('WORKSPACE')}
-              className={`px-3 py-1 font-medium rounded-md transition-colors ${
-                currentEnvironment === 'WORKSPACE'
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+              onClick={() => handleLinkClick('/login')}
+              className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-sm ${
+                currentPath === '/login'
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-slate-900 hover:bg-sky-600 text-white'
               }`}
             >
-              Business Workspace
+              <LogIn className="w-4 h-4" />
+              <span>Sign In</span>
             </button>
-          </div>
-          <button
-            onClick={() => {
-              setCurrentEnvironment('MARKETPLACE');
-              setSelectedMarketplaceEstateId(null);
-              setActivePage('developer-login');
-            }}
-            className="hidden lg:inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-semibold transition-colors cursor-pointer"
-          >
-            <Lock className="w-3.5 h-3.5 text-sky-400" />
-            <span>Developer Login · Velvet Villa & Love Gate</span>
-          </button>
-        </div>
+          ) : (
+            <div className="relative">
+              <button
+                onClick={() => setProfileMenuOpen((v) => !v)}
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+              >
+                <div className="w-6 h-6 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center font-bold">
+                  {(user?.fullName || 'U').charAt(0).toUpperCase()}
+                </div>
+                <span className="hidden sm:inline max-w-[130px] truncate">{user?.fullName}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-300" />
+              </button>
 
-        {/* Persona Switcher Dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-            className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-200 hover:text-white transition-colors"
-          >
-            <span className="text-slate-400">Active Persona:</span>
-            <span className="font-semibold text-sky-400 flex items-center gap-1.5">
-              <currentRoleInfo.icon className="w-3.5 h-3.5" />
-              {currentRoleInfo.title}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          </button>
+              {profileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl py-2 z-50 text-xs">
+                  <div className="px-4 py-2.5 border-b border-slate-100">
+                    <div className="font-bold text-slate-900 truncate">{user?.fullName}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{user?.email}</div>
+                  </div>
 
-          {roleDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl py-2 z-50">
-              <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Switch Role / Authorized Workspace
-              </div>
-              <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                {roles.map((r) => {
-                  const Icon = r.icon;
-                  const isSelected = r.role === currentRole;
-                  return (
-                    <button
-                      key={r.role}
-                      onClick={() => {
-                        setCurrentRole(r.role);
-                        setRoleDropdownOpen(false);
-                        setCurrentEnvironment('WORKSPACE');
-                      }}
-                      className={`w-full text-left px-4 py-2.5 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors ${
-                        isSelected ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''
-                      }`}
-                    >
-                      <div
-                        className={`p-1.5 rounded-lg mt-0.5 ${
-                          isSelected
-                            ? 'bg-sky-500 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                        }`}
+                  {/* Only show user's backend-authorised workspaces */}
+                  <div className="py-1.5">
+                    <div className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      My Authorised Workspaces
+                    </div>
+                    {workspaces.map((ws) => {
+                      const Icon =
+                        ws.key === 'DEVELOPER'
+                          ? Building2
+                          : ws.key === 'AGENT'
+                          ? Users
+                          : ws.key === 'PLATFORM_ADMIN'
+                          ? Shield
+                          : UserCheck;
+                      return (
+                        <button
+                          key={ws.key}
+                          onClick={() => handleLinkClick(ws.route)}
+                          className="w-full px-4 py-2 text-left hover:bg-sky-50 text-slate-800 hover:text-sky-700 font-semibold flex items-center gap-2.5 transition-colors cursor-pointer"
+                        >
+                          <Icon className="w-4 h-4 text-sky-600 shrink-0" />
+                          <span>{ws.label}</span>
+                        </button>
+                      );
+                    })}
+                    {workspaces.length > 1 && (
+                      <button
+                        onClick={() => handleLinkClick('/select-workspace')}
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 text-slate-600 font-semibold flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`text-xs font-semibold ${
-                              isSelected
-                                ? 'text-sky-600 dark:text-sky-400'
-                                : 'text-slate-900 dark:text-slate-200'
-                            }`}
-                          >
-                            {r.title}
-                          </span>
-                          {isSelected && (
-                            <span className="text-[10px] bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 font-medium px-1.5 py-0.5 rounded">
-                              Current
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                          {r.desc}
-                        </p>
-                      </div>
+                        <LayoutGrid className="w-4 h-4 text-slate-400 shrink-0" />
+                        <span>Switch Workspace View</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="pt-1.5 border-t border-slate-100">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full px-4 py-2 text-left text-rose-600 hover:bg-rose-50 font-bold flex items-center gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
                     </button>
-                  );
-                })}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
+
+          {/* Mobile Drawer Trigger */}
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle menu"
+            className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Main Top Bar Contract: 3 zones, gap-8 */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 lg:px-12 py-3.5 w-full">
-        <div className="w-full flex items-center justify-between gap-6 lg:gap-8">
-          {/* Zone 1: Single text element wordmark */}
-          <button
-            onClick={() => {
-              setCurrentEnvironment('MARKETPLACE');
-              setSelectedMarketplaceEstateId(null);
-              setActivePage('home');
-              setActiveNavSection('home');
-            }}
-            className="flex items-center gap-2.5 text-slate-900 hover:text-sky-600 transition-colors whitespace-nowrap shrink-0 group text-left cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm group-hover:bg-sky-600 transition-colors">
-              <Shield className="w-5 h-5 text-sky-400 group-hover:text-white transition-colors" />
-            </div>
-            <div>
-              <span className="text-xl font-bold tracking-tight block leading-tight font-display">
-                ShieldNet Hub
-              </span>
-              <span className="text-[10px] text-slate-600 tracking-wider font-semibold block uppercase">
-                Property Commerce & Operations
-              </span>
-            </div>
-          </button>
-
-          {/* Zone 2: 5 clean single-line nav links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium text-slate-600">
+      {/* Mobile Menu Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden mt-3 pt-3 border-t border-slate-200 space-y-1 pb-2">
+          {navItems.map((item) => (
             <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('home');
-                setActiveNavSection('home');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'home' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
+              key={item.path}
+              onClick={() => handleLinkClick(item.path)}
+              className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
+                isPathActive(item.path)
+                  ? 'bg-sky-50 text-sky-700'
+                  : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
-              Home
+              {item.label}
             </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('estates');
-                setActiveNavSection('estates');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'estates' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              Explore Estates
-            </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('properties');
-                setActiveNavSection('properties');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'properties' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              Plot Inventory
-            </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('for-developers');
-                setActiveNavSection('for-developers');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'for-developers' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              For Developers
-            </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('how-it-works');
-                setActiveNavSection('how-it-works');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'how-it-works' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              How It Works
-            </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('developer-login');
-                setActiveNavSection('developer-login');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                activePage === 'developer-login' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              <Lock className="w-3.5 h-3.5 text-sky-600" />
-              <span>Developer Portal</span>
-            </button>
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('about');
-                setActiveNavSection('about');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePage === 'about' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'text-sky-600 font-semibold border-b-2 border-sky-600 pb-0.5'
-                  : ''
-              }`}
-            >
-              About ShieldNet
-            </button>
-          </nav>
-
-          {/* Zone 3: Actions + Full Screen Toggle */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            {/* Developer Login Action Button */}
-            <button
-              onClick={() => {
-                setCurrentEnvironment('MARKETPLACE');
-                setSelectedMarketplaceEstateId(null);
-                setActivePage('developer-login');
-              }}
-              title="Dedicated space login for Velvet Villa & Love Gate Estate developers"
-              className={`px-3 py-2 rounded-lg border transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                activePage === 'developer-login' && currentEnvironment === 'MARKETPLACE' && !selectedMarketplaceEstateId
-                  ? 'bg-sky-50 text-sky-700 border-sky-300 ring-2 ring-sky-400/20 shadow-xs'
-                  : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-200 shadow-xs'
-              }`}
-            >
-              <Lock className="w-3.5 h-3.5 text-sky-600" />
-              <span className="hidden sm:inline">Developer Login</span>
-            </button>
-
-            {/* Fullscreen Button */}
-            <button
-              onClick={toggleFullscreen}
-              title={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
-              className={`px-3 py-2 rounded-lg border transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                isFullscreen
-                  ? 'bg-sky-50 text-sky-700 border-sky-300 ring-2 ring-sky-400/20 shadow-xs'
-                  : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-200 shadow-xs'
-              }`}
-            >
-              {isFullscreen ? (
-                <>
-                  <Minimize2 className="w-4 h-4 text-sky-600" />
-                  <span className="hidden sm:inline">Exit Full Screen</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-4 h-4 text-slate-700" />
-                  <span className="hidden sm:inline">Full Screen</span>
-                </>
-              )}
-            </button>
-
-            {currentEnvironment === 'MARKETPLACE' ? (
+          ))}
+          {authenticated && (
+            <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
               <button
-                onClick={() => setCurrentEnvironment('WORKSPACE')}
-                className="px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+                onClick={() => handleLinkClick(getPrimaryWorkspaceRoute())}
+                className="flex-1 py-2.5 px-3 bg-sky-600 text-white text-xs font-bold rounded-xl text-center cursor-pointer"
               >
-                <span>Enter Workspaces</span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                Open My Workspace
               </button>
-            ) : (
               <button
-                onClick={() => {
-                  setCurrentEnvironment('MARKETPLACE');
-                  setSelectedMarketplaceEstateId(null);
-                  setActivePage('home');
-                }}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+                onClick={handleLogout}
+                className="py-2.5 px-3 bg-rose-50 text-rose-700 text-xs font-bold rounded-xl cursor-pointer"
               >
-                <span>Public Marketplace</span>
+                Sign Out
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </header>
-    </>
+      )}
+    </header>
   );
 };

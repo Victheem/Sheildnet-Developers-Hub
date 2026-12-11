@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { usePlatform } from '../../context/PlatformContext';
 import { Estate, Plot } from '../../types';
 import {
@@ -7,28 +8,111 @@ import {
   CheckCircle2,
   ArrowRight,
   ShieldCheck,
-  Building,
-  TrendingUp,
-  Cpu,
-  Compass,
-  FileCheck,
   Layers,
-  Calendar,
+  FileText,
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
 } from 'lucide-react';
+import { PropertyDocumentsModal } from './PropertyDocumentsModal';
+import { PLATFORM_LOGO_SRC } from '../common/Navbar';
 
 interface MarketplaceHomeProps {
   onOpenDeveloperModal: () => void;
   onSelectEstate: (estateId: string) => void;
   onSelectPlotForEnquiry: (plot: Plot) => void;
+  onNavigate?: (path: string) => void;
 }
 
+const HERO_SLIDES = [
+  {
+    id: 'slide-velvet-villa',
+    estateId: 'estate-velvet-villa',
+    badge: 'Flagship Pilot · Apo Gude, Abuja FCT',
+    titlePrefix: 'Find Your Next Property.',
+    titleHighlight: 'Own With Confidence.',
+    subtitle:
+      'Velvet Villa Estate — verified cadastral demarcations, FCDA-aligned documentation, paved roads, and flexible payment milestones.',
+    priceTag: 'From ₦7,000,000',
+    image: '/src/assets/images/hero_abuja_estate_1794323126147.jpg',
+  },
+  {
+    id: 'slide-love-gate',
+    estateId: 'estate-love-gate',
+    badge: 'Airport Road Growth Corridor · Abuja',
+    titlePrefix: 'Smart Land Banking.',
+    titleHighlight: 'Verified Title Security.',
+    subtitle:
+      'Love Gate Estate — masterplanned plots along Airport Road with perimeter fencing, drainage works, and transparent title verification.',
+    priceTag: 'From ₦8,500,000',
+    image: '/src/assets/images/love_gate_estate_1794401207353.jpg',
+  },
+  {
+    id: 'slide-cedar-crest',
+    estateId: 'estate-cedar-crest',
+    badge: 'Coastal Urban Living · Lekki, Lagos',
+    titlePrefix: 'Prime Urban Estates.',
+    titleHighlight: 'Built for Lasting Value.',
+    subtitle:
+      'Cedar Crest Lekki — gated residential living with solar streetlighting, green boulevards, and independently verified developer records.',
+    priceTag: 'From ₦18,000,000',
+    image: '/src/assets/images/cedar_crest_lekki_1794323126371.jpg',
+  },
+  {
+    id: 'slide-silver-valley',
+    estateId: 'estate-silver-valley',
+    badge: 'Executive Enclave · Guzape, Abuja',
+    titlePrefix: 'Signature Residences.',
+    titleHighlight: 'Direct From Developers.',
+    subtitle:
+      'Silver Valley Guzape — hilltop executive residential plots backed by ShieldNet Hub digital Property Passports and live infrastructure tracking.',
+    priceTag: 'From ₦28,000,000',
+    image: '/src/assets/images/silver_valley_guzape_1794323127149.jpg',
+  },
+];
+
 export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
-  onOpenDeveloperModal,
   onSelectEstate,
   onSelectPlotForEnquiry,
+  onNavigate,
 }) => {
   const { estates, plots, setActivePage } = usePlatform();
+
+  // Hero Slideshow State (4.5s smooth auto-advance with live progress indicator)
+  const SLIDE_DURATION_MS = 4500;
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, SLIDE_DURATION_MS);
+    return () => clearInterval(timer);
+  }, [heroPaused]);
+
+  const currentSlide = HERO_SLIDES[activeSlide];
+
+  const handleInspectDocuments = (estate: Estate, plot: Plot | null = null) => {
+    setDocsTarget({ estate, plot });
+    fetch('/api/public/visitor-event', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'ShieldNetHub',
+      },
+      body: JSON.stringify({
+        visitorSessionId: `doc-${Date.now()}`,
+        visitorName: plot ? `Document Inspector (Plot ${plot.plotRef})` : `Document Inspector (${estate.locationCity})`,
+        pageVisited: `/estates/${estate.slug}/documents`,
+        estateId: estate.id,
+        estateName: estate.name,
+        developerId: estate.developerId,
+        eventType: 'DOCUMENT_INSPECTION',
+        triggerAiFollowup: true,
+      }),
+    }).catch(() => {});
+  };
 
   // Search and filter states
   const [searchLocation, setSearchLocation] = useState('All');
@@ -36,10 +120,23 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
   const [searchBudget, setSearchBudget] = useState('All');
   const [searchSize, setSearchSize] = useState('All');
   const [activeEstateFilter, setActiveEstateFilter] = useState('ALL');
+  const [docsTarget, setDocsTarget] = useState<{ estate: Estate; plot?: Plot | null } | null>(null);
+
+  const navigateTo = (path: string, fallbackPage?: any) => {
+    if (onNavigate) {
+      onNavigate(path);
+    } else if (fallbackPage) {
+      setActivePage(fallbackPage);
+    }
+  };
 
   // Filter estates
   const filteredEstates = estates.filter((estate) => {
-    if (searchLocation !== 'All' && !estate.locationCity.toLowerCase().includes(searchLocation.toLowerCase()) && !estate.locationState.toLowerCase().includes(searchLocation.toLowerCase())) {
+    if (
+      searchLocation !== 'All' &&
+      !estate.locationCity.toLowerCase().includes(searchLocation.toLowerCase()) &&
+      !estate.locationState.toLowerCase().includes(searchLocation.toLowerCase())
+    ) {
       return false;
     }
     return true;
@@ -63,46 +160,146 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* 1. Homepage Hero Section */}
-      <section className="relative bg-slate-950 text-white overflow-hidden py-20 lg:py-28 px-4 sm:px-8">
-        {/* Background Image with Scrim */}
+      {/* 1. Animated Multi-Slide Hero Showcase */}
+      <section
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        className="relative bg-slate-950 text-white overflow-hidden py-20 lg:py-28 px-4 sm:px-8"
+      >
+        {/* Animated Background Slides with Subtle Ken Burns Zoom */}
         <div className="absolute inset-0 z-0">
-          <img
-            src="/src/assets/images/hero_abuja_estate_1794323126147.jpg"
-            alt="Masterplanned Abuja residential estate"
-            className="w-full h-full object-cover opacity-35"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/60 to-transparent" />
+          <AnimatePresence mode="sync">
+            <motion.img
+              key={currentSlide.id}
+              src={currentSlide.image}
+              alt={currentSlide.badge}
+              initial={{ opacity: 0, scale: 1.08 }}
+              animate={{ opacity: 0.42, scale: 1.0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/65 to-transparent" />
         </div>
 
         <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
-          <div className="max-w-3xl">
-            {/* Unboxed Metadata Header (Zero-Pill Rule) */}
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-400 mb-4 uppercase">
-              <span>Multi-Tenant Property Commerce</span>
-              <span aria-hidden="true">·</span>
-              <span>Verified Developer Ecosystem</span>
-              <span aria-hidden="true">·</span>
-              <span>Abuja & Lagos Prime Estates</span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
+            <div className="max-w-3xl">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-sky-400 mb-4 uppercase">
+                    <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                    <span>{currentSlide.badge}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-sky-200">{currentSlide.priceTag}</span>
+                  </div>
+
+                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight font-display mb-5">
+                    {currentSlide.titlePrefix}{' '}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-sky-200">
+                      {currentSlide.titleHighlight}
+                    </span>
+                  </h1>
+
+                  <p className="text-base sm:text-lg text-slate-300 font-normal leading-relaxed max-w-2xl mb-6">
+                    {currentSlide.subtitle}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onSelectEstate(currentSlide.estateId)}
+                      className="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-sky-900/30 transition-all flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>Inspect Featured Estate</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('/properties', 'properties')}
+                      className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold rounded-xl backdrop-blur-sm transition-all cursor-pointer"
+                    >
+                      Browse Verified Plots
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight font-display mb-6">
-              Find Your Next Property.{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-sky-200">
-                Discover Your Next Investment.
-              </span>{' '}
-              Own With Confidence.
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 font-normal leading-relaxed mb-10 max-w-2xl">
-              Explore estates, compare verified property inventory, and connect directly with approved property developers through one connected, intelligent property marketplace.
-            </p>
+            {/* Slide Controls & Animated Auto-Slide Progress Bar */}
+            <div className="flex flex-col items-start lg:items-end gap-2 self-start lg:self-end">
+              <div className="text-[11px] font-semibold text-sky-300/90 flex items-center gap-2">
+                <span className="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
+                <span>
+                  Slide {activeSlide + 1} of {HERO_SLIDES.length} ·{' '}
+                  {heroPaused ? 'Paused on Hover' : 'Auto-Sliding'}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Previous slide"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                  }
+                  className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {HERO_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Slide ${idx + 1}`}
+                      onClick={() => setActiveSlide(idx)}
+                      className={`relative h-2.5 rounded-full overflow-hidden transition-all duration-300 cursor-pointer ${
+                        idx === activeSlide ? 'w-12 bg-white/25' : 'w-2.5 bg-white/35 hover:bg-white/60'
+                      }`}
+                    >
+                      {idx === activeSlide && (
+                        <motion.div
+                          key={`${s.id}-${heroPaused ? 'paused' : 'playing'}`}
+                          initial={{ width: '0%' }}
+                          animate={{ width: heroPaused ? '50%' : '100%' }}
+                          transition={{
+                            duration: heroPaused ? 0.2 : SLIDE_DURATION_MS / 1000,
+                            ease: 'linear',
+                          }}
+                          className="h-full bg-sky-400 rounded-full"
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Next slide"
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                  className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Search Interface Container */}
-          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-slate-900 w-full max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 text-slate-900 w-full max-w-6xl"
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               {/* Location */}
               <div>
@@ -178,7 +375,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
             {/* Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>All listings feature developer-approved prices and verified cadastral surveys.</span>
               </div>
               <button
@@ -186,19 +383,25 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                   const target = document.getElementById('featured-estates');
                   target?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-2 whitespace-nowrap"
+                className="px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 <span>Search Properties ({filteredPlots.length} Available)</span>
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 2. Featured Participating Estates Section - Full Screen Edge-to-Edge */}
+      {/* 2. Featured Participating Estates Section */}
       <section id="featured-estates" className="py-16 sm:py-24 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-slate-200">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-slate-200"
+        >
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-sky-600 mb-2">
               Verified Partner Developments
@@ -215,25 +418,33 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
               Showing <span className="font-semibold text-slate-900">{filteredEstates.length}</span> active master-planned estates
             </span>
             <button
-              onClick={() => setActivePage('estates')}
+              onClick={() => navigateTo('/estates', 'estates')}
               className="px-4 py-2 bg-slate-900 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <span>Explore All Estates & Compare</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
-          {filteredEstates.map((estate) => {
+          {filteredEstates.map((estate, idx) => {
             const isPilot = estate.id === 'estate-velvet-villa';
             return (
-              <div
+              <motion.div
                 key={estate.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -4 }}
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group"
               >
                 {/* Estate Photograph */}
-                <div className="relative h-56 sm:h-64 overflow-hidden bg-slate-900">
+                <div
+                  onClick={() => onSelectEstate(estate.id)}
+                  className="relative h-56 sm:h-64 overflow-hidden bg-slate-900 cursor-pointer"
+                >
                   <img
                     src={estate.heroImage}
                     alt={estate.name}
@@ -267,7 +478,6 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                 {/* Card Content */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    {/* Developer Unboxed Metadata */}
                     <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
                       <span className="font-semibold text-slate-700">{estate.developerName}</span>
                       <span aria-hidden="true">·</span>
@@ -280,7 +490,6 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                       {estate.description}
                     </p>
 
-                    {/* Plot Sizes & Approved Pricing */}
                     <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 mb-4">
                       <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
                         Approved Starting Price
@@ -296,10 +505,9 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                       </div>
                     </div>
 
-                    {/* Selected Amenities */}
                     <div className="space-y-1.5 mb-6">
-                      {estate.amenities.slice(0, 3).map((amenity, idx) => (
-                        <div key={idx} className="flex items-center gap-2 text-xs text-slate-600">
+                      {estate.amenities.slice(0, 3).map((amenity, idxA) => (
+                        <div key={idxA} className="flex items-center gap-2 text-xs text-slate-600">
                           <CheckCircle2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                           <span className="truncate">{amenity}</span>
                         </div>
@@ -308,26 +516,40 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleInspectDocuments(estate, null)}
+                      className="py-2.5 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-sky-600" />
+                      <span>View Documents</span>
+                    </button>
                     <button
                       onClick={() => onSelectEstate(estate.id)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-sky-600 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                      className="flex-1 py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-sky-600 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
                     >
-                      <span>Explore Estate & Inventory</span>
+                      <span>Explore Estate</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </section>
 
-      {/* 3. Direct Plot Inventory Discovery - Full Screen Width */}
+      {/* 3. Direct Plot Inventory Discovery */}
       <section className="bg-white py-16 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-y border-slate-200 w-full">
         <div className="w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
+          >
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-sky-600 mb-1">
                 Cadastral Inventory
@@ -339,42 +561,41 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => setActivePage('properties')}
+                onClick={() => navigateTo('/properties', 'properties')}
                 className="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>Open Full Cadastral Map View</span>
               </button>
 
-              {/* Filter Tabs */}
               <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              <button
-                onClick={() => setActiveEstateFilter('ALL')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                  activeEstateFilter === 'ALL'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                All Estates ({plots.length})
-              </button>
-              <button
-                onClick={() => setActiveEstateFilter('estate-velvet-villa')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                  activeEstateFilter === 'estate-velvet-villa'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Velvet Villa Apo Gude
-              </button>
+                <button
+                  onClick={() => setActiveEstateFilter('ALL')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    activeEstateFilter === 'ALL'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All Estates ({plots.length})
+                </button>
+                <button
+                  onClick={() => setActiveEstateFilter('estate-velvet-villa')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    activeEstateFilter === 'estate-velvet-villa'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Velvet Villa Apo Gude
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
 
-        {/* Plots Grid */}
+          {/* Plots Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredPlots.map((plot) => {
+            {filteredPlots.slice(0, 12).map((plot, idx) => {
               let statusBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
               if (plot.status === 'RESERVED') {
                 statusBadge = 'bg-amber-50 text-amber-700 border-amber-200';
@@ -383,8 +604,13 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
               }
 
               return (
-                <div
+                <motion.div
                   key={plot.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.35, delay: (idx % 4) * 0.05 }}
+                  whileHover={{ y: -3 }}
                   className="p-5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-sky-300 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
@@ -432,10 +658,22 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parentEstate = estates.find((e) => e.id === plot.estateId) || estates[0];
+                        if (parentEstate) handleInspectDocuments(parentEstate, plot);
+                      }}
+                      className="py-1.5 px-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                      title="View & Verify Plot TDP, Layout, and Building Plans"
+                    >
+                      <FileText className="w-3 h-3 text-sky-600" />
+                      <span>View Docs</span>
+                    </button>
                     {plot.status === 'AVAILABLE' ? (
                       <button
                         onClick={() => onSelectPlotForEnquiry(plot)}
-                        className="w-full py-1.5 px-3 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1 shadow-sm"
+                        className="flex-1 py-1.5 px-3 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1 shadow-sm whitespace-nowrap cursor-pointer"
                       >
                         <span>Enquire / Book</span>
                         <ArrowRight className="w-3 h-3" />
@@ -443,80 +681,29 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                     ) : (
                       <button
                         onClick={() => onSelectEstate(plot.estateId)}
-                        className="w-full py-1.5 px-3 bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-medium rounded-lg transition-colors text-center"
+                        className="flex-1 py-1.5 px-3 bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-medium rounded-lg transition-colors text-center whitespace-nowrap cursor-pointer"
                       >
-                        View Estate Status
+                        Estate Status
                       </button>
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 4. For Developers: Public Acquisition Section (Part 3.7) */}
-      <section className="py-20 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden border border-slate-800">
-          <div className="relative z-10 max-w-4xl">
-            <div className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
-              Developer Ecosystem
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-display mb-4">
-              Your Properties Deserve More Than a Listing.{' '}
-              <span className="text-sky-300">Give Your Entire Property Business a Digital Home.</span>
-            </h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
-              Join ShieldNet Hub as a development partner. Showcase your estates to qualified buyers, orchestrate sales agents, manage inventory allocations, verify payments, and oversee estate operations from one secure private workspace.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-              <div className="flex items-start gap-3">
-                <Building className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-sm font-semibold">Unified Cadastral Inventory</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Real-time status synchronization between public marketplace and sales CRM.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <FileCheck className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-sm font-semibold">Independent Payment Verification</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Two-officer sign-off ensures financial integrity before deeds and allocation letters issue.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <TrendingUp className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-sm font-semibold">Buyer Property Passports</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Retain buyers post-sale with transparent installment tracking and document vaults.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Cpu className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-sm font-semibold">Governed AI Agent Fleet</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Specialized agents qualify leads, draft follow-ups, and audit payments under strict guardrails.</p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={onOpenDeveloperModal}
-              className="px-6 py-3 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm rounded-xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <span>Become a Development Partner</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. How It Works Section */}
+      {/* 4. How It Works Section */}
       <section className="bg-slate-100 py-16 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-t border-slate-200 w-full">
         <div className="w-full">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4 }}
+            className="text-center max-w-2xl mx-auto mb-12"
+          >
             <div className="text-xs font-semibold uppercase tracking-wider text-sky-600 mb-2">
               The Connected Model
             </div>
@@ -526,38 +713,42 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
             <p className="text-slate-500 text-xs sm:text-sm mt-2">
               Seamless connection between the public property discovery marketplace and private enterprise execution.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm mb-4">
-                01
-              </div>
-              <h3 className="text-base font-bold text-slate-900 mb-2">Discover & Inspect</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Browse verified estate layouts. Inspect approved boundary demarcations and request physical on-site viewings without an account barrier.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm mb-4">
-                02
-              </div>
-              <h3 className="text-base font-bold text-slate-900 mb-2">Reserve & Verify</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Submit structured plot reservations. Authorized sales managers review requests, lock inventory, and finance teams verify transfers.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm mb-4">
-                03
-              </div>
-              <h3 className="text-base font-bold text-slate-900 mb-2">Own & Oversee</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Access your digital Property Passport, audit real-time estate road and power milestones, and request resident maintenance services.
-              </p>
-            </div>
+            {[
+              {
+                step: '01',
+                title: 'Discover & Inspect',
+                desc: 'Browse verified estate layouts. Inspect approved boundary demarcations and request physical on-site viewings without an account barrier.',
+              },
+              {
+                step: '02',
+                title: 'Reserve & Verify',
+                desc: 'Submit structured plot reservations. Authorized sales managers review requests, lock inventory, and finance teams verify transfers.',
+              },
+              {
+                step: '03',
+                title: 'Own & Oversee',
+                desc: 'Access your digital Property Passport, audit real-time estate road and power milestones, and request resident maintenance services.',
+              },
+            ].map((item, idx) => (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.1 }}
+                whileHover={{ y: -4 }}
+                className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm mb-4">
+                  {item.step}
+                </div>
+                <h3 className="text-base font-bold text-slate-900 mb-2">{item.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -565,56 +756,56 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
       {/* Quiet Footer */}
       <footer className="bg-slate-900 text-slate-400 py-12 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-t border-slate-800 text-xs w-full">
         <div className="w-full flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-white text-sm">ShieldNet Hub</span>
-            <span>·</span>
-            <span>ShieldNet Technologies Ltd</span>
-            <span>·</span>
-            <span>All rights reserved © 2026</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="logo-shine-pulse logo-surface bg-white px-3 py-1.5 rounded-xl border border-sky-200/80">
+              <img
+                src={PLATFORM_LOGO_SRC}
+                alt="ShieldNet Hub"
+                className="h-10 w-auto object-contain"
+              />
+            </div>
+            <span className="text-slate-600">·</span>
+            <span>ShieldNetCore Technologies</span>
+            <span className="text-slate-600">·</span>
+            <span>www.shieldnethub.com.ng</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-5 sm:gap-6">
             <button
-              onClick={() => setActivePage('estates')}
+              onClick={() => navigateTo('/estates', 'estates')}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              Explore Estates
+              Estates
             </button>
             <button
-              onClick={() => setActivePage('properties')}
+              onClick={() => navigateTo('/properties', 'properties')}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              Plot Map
+              Properties
             </button>
             <button
-              onClick={() => setActivePage('for-developers')}
+              onClick={() => navigateTo('/about', 'about')}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              For Developers
+              About Us
             </button>
             <button
-              onClick={() => setActivePage('how-it-works')}
+              onClick={() => navigateTo('/contact', 'about')}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              How It Works
+              Contact
             </button>
-            <button
-              onClick={() => setActivePage('about')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              About ShieldNet
-            </button>
-            <button
-              onClick={onOpenDeveloperModal}
-              className="text-sky-400 hover:text-sky-300 font-medium transition-colors cursor-pointer"
-            >
-              Developer Onboarding
-            </button>
-            <span className="text-slate-600 hidden md:inline">|</span>
-            <span className="text-slate-500 hidden md:inline">Apo Gude, Abuja Pilot</span>
           </div>
         </div>
       </footer>
+
+      {/* Client Document Vault & Registry Verification Modal */}
+      <PropertyDocumentsModal
+        isOpen={!!docsTarget}
+        onClose={() => setDocsTarget(null)}
+        estate={docsTarget?.estate || null}
+        selectedPlot={docsTarget?.plot || null}
+      />
     </div>
   );
 };

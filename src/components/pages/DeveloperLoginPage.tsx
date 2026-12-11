@@ -23,7 +23,7 @@ interface DeveloperLoginPageProps {
 export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
   onOpenDeveloperModal,
 }) => {
-  const { developers, estates, loginDeveloper, showToast } = usePlatform();
+  const { developers, estates, loginDeveloper, setActivePage, setCurrentEnvironment } = usePlatform();
 
   // Custom Form Login state
   const [selectedDeveloperId, setSelectedDeveloperId] = useState('dev-grandview');
@@ -75,14 +75,31 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
         <div className="relative z-10 w-full max-w-5xl">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3 bg-sky-950/70 px-3.5 py-1.5 rounded-full border border-sky-800">
             <Lock className="w-3.5 h-3.5" />
-            <span>Developer Tenant Authentication · Multi-Tenant Isolation</span>
+            <span>Private Developer Portal · Multi-Tenant Isolation</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-display mb-4">
             Developer Workspace Portal
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-            Welcome to the ShieldNet developer entrance. Each credentialed real estate development partner accesses their own isolated, private business environment to manage cadastral demarcations, sales pipelines, independent payment reconciliation, and infrastructure progress.
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl mb-6">
+            Welcome to the private ShieldNet developer entrance. Each credentialed real estate development partner accesses their own isolated, private business environment to manage cadastral demarcations, sales pipelines, independent payment reconciliation, and infrastructure progress.
           </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActivePage('for-developers')}
+              className="px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              For Developers &amp; Pricing Info
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentEnvironment('WORKSPACE')}
+              className="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <span>Enter All Role Workspaces</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 

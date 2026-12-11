@@ -11,7 +11,10 @@ import {
   SlidersHorizontal,
   Layers,
   Sparkles,
+  FileText,
 } from 'lucide-react';
+import { Estate } from '../../types';
+import { PropertyDocumentsModal } from '../marketplace/PropertyDocumentsModal';
 
 interface ExploreEstatesPageProps {
   onSelectEstate: (estateId: string) => void;
@@ -28,6 +31,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'SELLING' | 'SOLD_OUT'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [comparingEstates, setComparingEstates] = useState<string[]>([]);
+  const [docsEstate, setDocsEstate] = useState<Estate | null>(null);
 
   const filtered = estates.filter((e) => {
     if (locationFilter !== 'ALL' && !e.locationCity.toLowerCase().includes(locationFilter.toLowerCase())) {
@@ -174,12 +178,22 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                       <span className="text-emerald-400 font-bold">{est.availablePlots} plots</span>
                     </div>
                   </div>
-                  <button
-                    onClick={() => onSelectEstate(est.id)}
-                    className="w-full py-2 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-lg transition-colors text-center"
-                  >
-                    Inspect Full Details
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDocsEstate(est)}
+                      className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-sky-400" />
+                      <span>View Documents</span>
+                    </button>
+                    <button
+                      onClick={() => onSelectEstate(est.id)}
+                      className="flex-1 py-2 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-lg transition-colors text-center cursor-pointer"
+                    >
+                      Inspect Full Details
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -190,17 +204,25 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
       {/* Estates Cards Grid - Full Screen Edge-to-Edge */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 mt-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
-          {filtered.map((estate) => {
+          {filtered.map((estate, idx) => {
             const isPilot = estate.id === 'estate-velvet-villa';
             const isCompared = comparingEstates.includes(estate.id);
 
             return (
-              <div
+              <motion.div
                 key={estate.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.4, delay: (idx % 4) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -4 }}
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group"
               >
                 {/* Visual Image */}
-                <div className="relative h-60 bg-slate-900 overflow-hidden">
+                <div
+                  onClick={() => onSelectEstate(estate.id)}
+                  className="relative h-60 bg-slate-900 overflow-hidden cursor-pointer"
+                >
                   <img
                     src={estate.heroImage}
                     alt={estate.name}
@@ -215,8 +237,11 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                       {isPilot ? 'Flagship Pilot Estate' : 'Verified Partner'}
                     </span>
                     <button
-                      onClick={() => toggleCompare(estate.id)}
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-md border transition-colors ${
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCompare(estate.id);
+                      }}
+                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                         isCompared
                           ? 'bg-sky-500 text-white border-sky-400'
                           : 'bg-white/80 text-slate-800 hover:bg-white border-white/40'
@@ -262,21 +287,34 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setDocsEstate(estate)}
+                      className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-sky-600" />
+                      <span>View Documents</span>
+                    </button>
                     <button
                       onClick={() => onSelectEstate(estate.id)}
-                      className="w-full py-2.5 bg-slate-900 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2.5 px-3 bg-slate-900 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                     >
-                      <span>Explore Estate & Cadastral Map</span>
+                      <span>Explore Estate</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </div>
+      <PropertyDocumentsModal
+        isOpen={!!docsEstate}
+        onClose={() => setDocsEstate(null)}
+        estate={docsEstate}
+      />
     </motion.div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
+import { useAuth } from '../../context/AuthContext';
 import { Lead, Plot } from '../../types';
 import {
   Users,
@@ -20,13 +21,27 @@ export const PropertyAgentDashboard: React.FC = () => {
     leads,
     viewings,
     plots,
+    developers,
+    activeDeveloperId,
     addLeadInteraction,
     requestPlotReservation,
     scheduleViewingAppointment,
   } = usePlatform();
+  const { user } = useAuth();
 
-  const myLeads = leads.filter((l) => l.assignedAgentId === 'agent-chidi' || !l.assignedAgentId);
-  const myViewings = viewings.filter((v) => v.agentId === 'agent-chidi');
+  const activeDevName =
+    developers.find((d) => d.id === activeDeveloperId)?.name || 'Authorised Partner Developer';
+  const agentDisplayName = user?.fullName || 'Agent Chidi Okafor';
+
+  // Strictly scope leads, viewings, and plots to the agent's currently selected authorised developer workspace
+  const myLeads = leads.filter(
+    (l) =>
+      l.developerId === activeDeveloperId &&
+      (l.assignedAgentId === 'agent-chidi' || !l.assignedAgentId)
+  );
+  const myViewings = viewings.filter(
+    (v) => v.developerId === activeDeveloperId && v.agentId === 'agent-chidi'
+  );
 
   // Interaction Modal State
   const [interactionModalOpen, setInteractionModalOpen] = useState(false);
@@ -42,7 +57,9 @@ export const PropertyAgentDashboard: React.FC = () => {
   const [resBuyerPhone, setResBuyerPhone] = useState('');
   const [resDeposit, setResDeposit] = useState<number>(2940000);
 
-  const availablePlots = plots.filter((p) => p.status === 'AVAILABLE');
+  const availablePlots = plots.filter(
+    (p) => p.status === 'AVAILABLE' && p.developerId === activeDeveloperId
+  );
 
   const handleLogInteraction = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +69,7 @@ export const PropertyAgentDashboard: React.FC = () => {
       selectedLead.id,
       interactionType,
       interactionNotes,
-      'Agent Chidi Okafor'
+      agentDisplayName
     );
     setInteractionModalOpen(false);
     setInteractionNotes('');
@@ -80,13 +97,13 @@ export const PropertyAgentDashboard: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-600 mb-1">
             <Users className="w-3.5 h-3.5" />
-            <span>Field Agent Operations · Agent Chidi Okafor</span>
+            <span>Field Agent Operations · {agentDisplayName} · {activeDevName}</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 font-display">
             Agent Sales Desk & Client Follow-ups
           </h1>
           <p className="text-xs text-slate-500">
-            Assigned marketplace inquiries, on-site inspection bookings, and formal reservation submissions.
+            Assigned marketplace inquiries, on-site inspection bookings, and formal reservation submissions strictly partitioned by partner developer.
           </p>
         </div>
 
