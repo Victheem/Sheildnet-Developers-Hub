@@ -164,7 +164,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative bg-slate-950 text-white overflow-hidden pt-14 lg:pt-20 pb-6 lg:pb-8 px-4 sm:px-8"
+        className="relative bg-slate-950 text-white overflow-hidden pt-5 sm:pt-7 pb-6 lg:pb-8 px-4 sm:px-8"
       >
         {/* Animated Background Slides with Subtle Ken Burns Zoom */}
         <div className="absolute inset-0 z-0">

@@ -110,6 +110,38 @@
   animation: logoShineSweep 3.8s ease-in-out infinite;
 }
 
+@keyframes logoRevealWipe {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.25;
+    transform: scale(1.06);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes logoRevealCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.logo-reveal-card {
+  animation: logoRevealCardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.logo-reveal-mask {
+  animation: logoRevealWipe 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
 /* ShieldNet Hub Cohesive Dark Mode Theme */
 html.dark {
   color-scheme: dark;

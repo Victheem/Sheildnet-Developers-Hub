@@ -61,6 +61,80 @@ const PROTECTED_WORKSPACE_MAP: Record<string, WorkspaceRoleKey> = {
   '/platform-admin': 'PLATFORM_ADMIN',
 };
 
+const LogoRevealCard: React.FC<{ label: string; repeatReveal?: boolean }> = ({
+  label,
+  repeatReveal = false,
+}) => (
+  <div className="relative flex flex-col items-center justify-center gap-5">
+    {/* Soft Ambient Halo blooming behind the logo */}
+    <motion.div
+      aria-hidden="true"
+      initial={{ opacity: 0, scale: 0.65 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+      className="pointer-events-none absolute -inset-12 rounded-full bg-sky-500/20 blur-3xl"
+    />
+
+    {/* Logo Container with Smooth Rise + Scale Settle */}
+    <motion.div
+      initial={{ opacity: 0, y: 14, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      className="relative overflow-hidden logo-surface bg-white px-7 py-4 rounded-2xl border border-sky-400/50 shadow-[0_0_50px_rgba(14,165,233,0.28)]"
+    >
+      {/* Left-to-Right Clip-Path Logo Reveal */}
+      <motion.div
+        initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0.25, scale: 1.07 }}
+        animate={{ clipPath: 'inset(0 0% 0 0)', opacity: 1, scale: 1 }}
+        transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        className="relative"
+      >
+        <img
+          src={PLATFORM_LOGO_SRC}
+          alt="ShieldNet Hub Loading"
+          className="h-20 sm:h-24 w-auto object-contain rounded-lg select-none"
+        />
+      </motion.div>
+
+      {/* Luminous Reveal Light Edge Sweeping Across the Logo */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '-130%', opacity: 0 }}
+        animate={{ x: '270%', opacity: [0, 0.95, 0.75, 0] }}
+        transition={{
+          duration: 1.05,
+          delay: 0.12,
+          ease: [0.22, 1, 0.36, 1],
+          repeat: repeatReveal ? Infinity : 0,
+          repeatDelay: 1.1,
+        }}
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-20 bg-gradient-to-r from-transparent via-sky-200/85 to-transparent"
+      />
+    </motion.div>
+
+    {/* Animated Reveal Progress Bar */}
+    <div className="w-44 h-1 rounded-full bg-slate-800/90 overflow-hidden">
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 1.25, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        className="h-full w-full origin-left bg-gradient-to-r from-sky-500 via-sky-300 to-sky-400 rounded-full"
+      />
+    </div>
+
+    {/* Status Caption */}
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      className="flex items-center gap-2 text-xs font-semibold tracking-wider text-sky-300"
+    >
+      <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+      <span>{label}</span>
+    </motion.div>
+  </div>
+);
+
 const MainAppContent: React.FC = () => {
   const {
     loading: authLoading,
@@ -80,7 +154,7 @@ const MainAppContent: React.FC = () => {
   const [initialSplashVisible, setInitialSplashVisible] = useState(true);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setInitialSplashVisible(false), 650);
+    const timer = window.setTimeout(() => setInitialSplashVisible(false), 1450);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -263,18 +337,11 @@ const MainAppContent: React.FC = () => {
     if (isProtectedWorkspaceRoute || isSelectorRoute) {
       if (authLoading) {
         return (
-          <div className="min-h-[calc(100vh-72px)] flex flex-col items-center justify-center bg-slate-50 gap-4 text-slate-600 p-6">
-            <div className="logo-shine-pulse logo-surface bg-white px-5 py-3 rounded-2xl border border-sky-300/70 shadow-xl">
-              <img
-                src={PLATFORM_LOGO_SRC}
-                alt="ShieldNet Hub"
-                className="h-20 sm:h-24 w-auto object-contain rounded-lg"
-              />
-            </div>
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-              <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-              <span>Verifying ShieldNet Hub session &amp; workspace permissions...</span>
-            </div>
+          <div className="min-h-[calc(100vh-72px)] flex flex-col items-center justify-center bg-[#020617] p-6">
+            <LogoRevealCard
+              label="Verifying ShieldNet Hub session & workspace permissions..."
+              repeatReveal
+            />
           </div>
         );
       }
@@ -375,27 +442,17 @@ const MainAppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-sky-500 selection:text-white">
-      {/* Branded Initial App Loading Splash using Official ShieldNet Hub Logo */}
+      {/* Branded Initial App Loading Splash with Revealing Logo Animation */}
       <AnimatePresence>
         {(initialSplashVisible || authLoading) && (
           <motion.div
             key="shieldnet-logo-loader"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center gap-4 p-6"
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center p-6"
           >
-            <div className="logo-shine-pulse logo-surface bg-white px-6 py-3.5 rounded-2xl border border-sky-400/50 shadow-2xl">
-              <img
-                src={PLATFORM_LOGO_SRC}
-                alt="ShieldNet Hub Loading"
-                className="h-20 sm:h-24 w-auto object-contain rounded-lg"
-              />
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-300">
-              <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
-              <span>Loading ShieldNet Hub...</span>
-            </div>
+            <LogoRevealCard label="Loading ShieldNet Hub..." repeatReveal={authLoading} />
           </motion.div>
         )}
       </AnimatePresence>
