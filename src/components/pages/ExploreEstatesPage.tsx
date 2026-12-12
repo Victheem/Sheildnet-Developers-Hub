@@ -75,7 +75,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
       className="min-h-screen bg-slate-50 text-slate-900 pb-24"
     >
       {/* Full-Page Hero Header */}
-      <div className="bg-slate-900 text-white py-14 px-4 sm:px-8 border-b border-slate-800 relative overflow-hidden">
+      <div className="bg-slate-900 text-white pt-7 pb-10 px-4 sm:px-8 border-b border-slate-800 relative overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-20">
           <img
             src="/src/assets/images/hero_abuja_estate_1794323126147.jpg"

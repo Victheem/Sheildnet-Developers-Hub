@@ -49,6 +49,7 @@ export interface AdminBootstrapStatus {
 interface AuthContextType {
   loading: boolean;
   authenticated: boolean;
+  isDemoPinSession: boolean;
   user: AuthUser | null;
   roles: WorkspaceRoleKey[];
   workspaces: WorkspaceOption[];
@@ -60,6 +61,11 @@ interface AuthContextType {
     identifier: string,
     password: string,
     next?: string | null
+  ) => Promise<{ ok: boolean; redirectTo?: string; error?: string }>;
+  loginWithDemoPin: (
+    pin: string,
+    workspaceRole: WorkspaceRoleKey,
+    estateId?: string | null
   ) => Promise<{ ok: boolean; redirectTo?: string; error?: string }>;
   registerClient: (data: {
     fullName: string;
@@ -118,9 +124,185 @@ const JSON_HEADERS: Record<string, string> = {
   'X-Requested-With': 'ShieldNetHub',
 };
 
+const DEMO_PIN_STORAGE_KEY = 'shieldnet_demo_pin_session';
+export const DEMO_ACCESS_PIN = (import.meta.env.VITE_DEMO_PIN as string | undefined)?.trim() || '2026';
+
+const ALL_DEMO_WORKSPACES: Record<WorkspaceRoleKey, WorkspaceOption> = {
+  DEVELOPER: {
+    key: 'DEVELOPER',
+    route: '/developer',
+    label: 'Developer Workspace',
+    subtitle: 'Atasun Group · Velvet Villa HQ, Inventory, Clients & Analytics',
+    developerIds: ['dev-grandview'],
+  },
+  ESTATE_MANAGER: {
+    key: 'ESTATE_MANAGER',
+    route: '/estate',
+    label: 'Estate Control Workspace',
+    subtitle: 'Velvet Villa Apo Gude · Tenants, Dues & Gate Access',
+    developerIds: ['dev-grandview'],
+  },
+  AGENT: {
+    key: 'AGENT',
+    route: '/agent',
+    label: 'Agent Workspace',
+    subtitle: 'Assigned Buyer Leads, Site Viewings & Commissions',
+    developerIds: ['dev-grandview'],
+  },
+  CLIENT: {
+    key: 'CLIENT',
+    route: '/account',
+    label: 'Client Portal',
+    subtitle: 'Property Passport, Payments & Documents',
+  },
+  PLATFORM_ADMIN: {
+    key: 'PLATFORM_ADMIN',
+    route: '/platform-admin',
+    label: 'ShieldNet Administration',
+    subtitle: 'Platform Oversight, Developers, Estates & Governance',
+  },
+};
+
+function buildDemoPinPayload(roleKey: WorkspaceRoleKey, estateId?: string | null) {
+  const isLoveGate = estateId === 'estate-love-gate';
+  const devId = isLoveGate ? 'dev-lovegate' : 'dev-grandview';
+  const devName = isLoveGate ? 'Love Gate Properties & Investment Ltd' : 'Atasun Group';
+  const devSlug = isLoveGate ? 'love-gate-properties' : 'atasun-group';
+
+  const baseMembership: DeveloperMembershipInfo = {
+    developerId: devId,
+    developerName: devName,
+    developerSlug: devSlug,
+    developerStatus: 'ACTIVE',
+    membershipRole:
+      roleKey === 'AGENT'
+        ? 'PROPERTY_AGENT'
+        : roleKey === 'ESTATE_MANAGER'
+        ? 'ESTATE_MANAGER'
+        : 'DEVELOPER_ADMIN',
+  };
+
+  if (roleKey === 'PLATFORM_ADMIN') {
+    return {
+      authenticated: true,
+      isDemoPin: true,
+      user: {
+        id: 'demo-pin-admin',
+        uid: 'demo-pin-admin',
+        email: 'admin@shieldnethub.com.ng',
+        phone: '+2348090000001',
+        fullName: 'ShieldNet Platform Admin (Demo PIN)',
+        emailVerified: true,
+        isPlatformAdmin: true,
+        isActive: true,
+        lastSelectedWorkspace: 'PLATFORM_ADMIN',
+      },
+      roles: ['PLATFORM_ADMIN', 'DEVELOPER', 'ESTATE_MANAGER', 'AGENT', 'CLIENT'] as WorkspaceRoleKey[],
+      workspaces: Object.values(ALL_DEMO_WORKSPACES),
+      memberships: [baseMembership],
+      redirectTo: '/platform-admin',
+    };
+  }
+
+  if (roleKey === 'DEVELOPER') {
+    return {
+      authenticated: true,
+      isDemoPin: true,
+      user: {
+        id: 'demo-pin-developer',
+        uid: 'demo-pin-developer',
+        email: isLoveGate ? 'director@lovegateestate.ng' : 'info@grandviewestates.ng',
+        phone: '+2348035550192',
+        fullName: isLoveGate
+          ? 'Engr. Charles Adeleke (Love Gate HQ)'
+          : 'AMB Sunday Atawodi (Atasun Group)',
+        emailVerified: true,
+        isPlatformAdmin: false,
+        isActive: true,
+        lastSelectedWorkspace: 'DEVELOPER',
+      },
+      roles: ['DEVELOPER', 'ESTATE_MANAGER'] as WorkspaceRoleKey[],
+      workspaces: [
+        { ...ALL_DEMO_WORKSPACES.DEVELOPER, developerIds: [devId] },
+        { ...ALL_DEMO_WORKSPACES.ESTATE_MANAGER, developerIds: [devId] },
+      ],
+      memberships: [baseMembership],
+      redirectTo: '/developer',
+    };
+  }
+
+  if (roleKey === 'ESTATE_MANAGER') {
+    return {
+      authenticated: true,
+      isDemoPin: true,
+      user: {
+        id: 'demo-pin-estate',
+        uid: 'demo-pin-estate',
+        email: isLoveGate ? 'lovegate@shieldnethub.com.ng' : 'velvetvilla@shieldnethub.com.ng',
+        phone: '+2348035550199',
+        fullName: isLoveGate ? 'Love Gate Estate Manager' : 'Velvet Villa Estate Manager',
+        emailVerified: true,
+        isPlatformAdmin: false,
+        isActive: true,
+        lastSelectedWorkspace: 'ESTATE_MANAGER',
+      },
+      roles: ['ESTATE_MANAGER'] as WorkspaceRoleKey[],
+      workspaces: [{ ...ALL_DEMO_WORKSPACES.ESTATE_MANAGER, developerIds: [devId] }],
+      memberships: [baseMembership],
+      redirectTo: '/estate',
+    };
+  }
+
+  if (roleKey === 'AGENT') {
+    return {
+      authenticated: true,
+      isDemoPin: true,
+      user: {
+        id: 'demo-pin-agent',
+        uid: 'demo-pin-agent',
+        email: 'chidi.okafor@shieldnet.ng',
+        phone: '+2348051122334',
+        fullName: 'Chidi Okafor (Authorised Sales Agent)',
+        emailVerified: true,
+        isPlatformAdmin: false,
+        isActive: true,
+        lastSelectedWorkspace: 'AGENT',
+      },
+      roles: ['AGENT'] as WorkspaceRoleKey[],
+      workspaces: [{ ...ALL_DEMO_WORKSPACES.AGENT, developerIds: [devId] }],
+      memberships: [baseMembership],
+      redirectTo: '/agent',
+    };
+  }
+
+  return {
+    authenticated: true,
+    isDemoPin: true,
+    user: {
+      id: 'demo-pin-client',
+      uid: 'demo-pin-client',
+      email: 'emeka.nwosu@gmail.com',
+      phone: '+2348034455667',
+      fullName: 'Dr. Emeka Nwosu (Velvet Villa Buyer)',
+      emailVerified: true,
+      isPlatformAdmin: false,
+      isActive: true,
+      lastSelectedWorkspace: 'CLIENT',
+      residentialAddress: '14 Maitama Close, Abuja FCT',
+      nextOfKinName: 'Mrs. Ngozi Nwosu',
+      nextOfKinPhone: '+2348034455668',
+    },
+    roles: ['CLIENT'] as WorkspaceRoleKey[],
+    workspaces: [ALL_DEMO_WORKSPACES.CLIENT],
+    memberships: [],
+    redirectTo: '/account',
+  };
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [isDemoPinSession, setIsDemoPinSession] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [roles, setRoles] = useState<WorkspaceRoleKey[]>([]);
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
@@ -131,8 +313,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     envOverrideActive: false,
   });
 
-  const applySessionPayload = useCallback((data: any) => {
+  const applySessionPayload = useCallback((data: any, demoMode = false) => {
     setAuthenticated(!!data?.authenticated && !!data?.user);
+    setIsDemoPinSession(demoMode);
     setUser(data?.user || null);
     setRoles(Array.isArray(data?.roles) ? data.roles : []);
     setWorkspaces(Array.isArray(data?.workspaces) ? data.workspaces : []);
@@ -145,6 +328,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const restoreDemoPinSession = useCallback((): boolean => {
+    try {
+      const raw = window.sessionStorage.getItem(DEMO_PIN_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed?.authenticated && parsed?.user) {
+        applySessionPayload(parsed, true);
+        return true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return false;
+  }, [applySessionPayload]);
+
   const refreshSession = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/me', {
@@ -154,24 +352,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (res.ok) {
         const data = await res.json();
-        applySessionPayload(data);
-      } else {
+        if (data?.authenticated && data?.user) {
+          applySessionPayload(data, false);
+          return;
+        }
+        if (data?.adminBootstrap) {
+          setAdminBootstrap(data.adminBootstrap);
+        }
+      }
+      if (!restoreDemoPinSession()) {
         setAuthenticated(false);
+        setIsDemoPinSession(false);
         setUser(null);
         setRoles([]);
         setWorkspaces([]);
         setMemberships([]);
       }
     } catch {
-      setAuthenticated(false);
-      setUser(null);
-      setRoles([]);
-      setWorkspaces([]);
-      setMemberships([]);
+      if (!restoreDemoPinSession()) {
+        setAuthenticated(false);
+        setIsDemoPinSession(false);
+        setUser(null);
+        setRoles([]);
+        setWorkspaces([]);
+        setMemberships([]);
+      }
     } finally {
       setLoading(false);
     }
-  }, [applySessionPayload]);
+  }, [applySessionPayload, restoreDemoPinSession]);
 
   useEffect(() => {
     refreshSession();
@@ -221,17 +430,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const loginWithDemoPin = async (
+    pin: string,
+    workspaceRole: WorkspaceRoleKey,
+    estateId?: string | null
+  ) => {
+    const cleanPin = pin.trim();
+    if (cleanPin !== DEMO_ACCESS_PIN) {
+      return {
+        ok: false,
+        error: 'Invalid demo PIN. Please enter the 4-digit demo access PIN (2026).',
+      };
+    }
+    const payload = buildDemoPinPayload(workspaceRole, estateId);
+    try {
+      window.sessionStorage.setItem(DEMO_PIN_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
+    applySessionPayload(payload, true);
+    return { ok: true, redirectTo: payload.redirectTo };
+  };
+
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-        headers: JSON_HEADERS,
-      });
+      window.sessionStorage.removeItem(DEMO_PIN_STORAGE_KEY);
     } catch {
-      // Clear local state regardless
+      // Ignore storage restrictions
+    }
+    if (!isDemoPinSession) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'include',
+          headers: JSON_HEADERS,
+        });
+      } catch {
+        // Clear local state regardless
+      }
     }
     setAuthenticated(false);
+    setIsDemoPinSession(false);
     setUser(null);
     setRoles([]);
     setWorkspaces([]);
@@ -240,6 +479,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const selectWorkspace = async (workspace: WorkspaceRoleKey) => {
+    if (isDemoPinSession) {
+      const target = workspaces.find((w) => w.key === workspace);
+      setUser((prev) => (prev ? { ...prev, lastSelectedWorkspace: workspace } : prev));
+      return { ok: true, route: target?.route || ALL_DEMO_WORKSPACES[workspace].route };
+    }
     try {
       const res = await fetch('/api/auth/workspace/select', {
         method: 'POST',
@@ -416,6 +660,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         loading,
         authenticated,
+        isDemoPinSession,
         user,
         roles,
         workspaces,
@@ -424,6 +669,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         adminBootstrap,
         refreshSession,
         login,
+        loginWithDemoPin,
         registerClient,
         logout,
         selectWorkspace,

@@ -73,8 +73,16 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   workspaceKind,
   onNavigate,
 }) => {
-  const { user, workspaces, memberships, pendingApplications, logout, selectWorkspace, verifyEmail } =
-    useAuth();
+  const {
+    user,
+    isDemoPinSession,
+    workspaces,
+    memberships,
+    pendingApplications,
+    logout,
+    selectWorkspace,
+    verifyEmail,
+  } = useAuth();
   const {
     activeDeveloperId,
     setActiveDeveloperId,
@@ -159,6 +167,10 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
 
   // Backend endpoint verification on workspace mount / tenant switch (Phase 6)
   useEffect(() => {
+    if (isDemoPinSession) {
+      setBackendStatusError(null);
+      return;
+    }
     let cancelled = false;
     const verifyBackendAccess = async () => {
       setBackendStatusError(null);
@@ -200,7 +212,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [workspaceKind, activeDeveloperId]);
+  }, [workspaceKind, activeDeveloperId, isDemoPinSession]);
 
   const handleWorkspaceSwitch = async (targetKey: WorkspaceRoleKey, route: string) => {
     await selectWorkspace(targetKey);

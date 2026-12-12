@@ -4,7 +4,6 @@ import { usePlatform } from '../../context/PlatformContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   Shield,
-  LogIn,
   ChevronDown,
   LogOut,
   LayoutGrid,
@@ -34,6 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
 
   const navItems = [
     { label: 'Home', path: '/' },
+    { label: 'Property Market', path: '/market' },
     { label: 'Properties', path: '/properties' },
     { label: 'Estates', path: '/estates' },
     { label: 'About Us', path: '/about' },
@@ -113,19 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
             )}
             <span className="hidden xl:inline">{isDark ? 'Light' : 'Dark'}</span>
           </button>
-          {!authenticated ? (
-            <button
-              onClick={() => handleLinkClick('/login')}
-              className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-sm ${
-                currentPath === '/login'
-                  ? 'bg-sky-600 text-white'
-                  : 'bg-slate-900 hover:bg-sky-600 text-white'
-              }`}
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Sign In</span>
-            </button>
-          ) : (
+          {authenticated && (
             <div className="relative">
               <button
                 onClick={() => setProfileMenuOpen((v) => !v)}

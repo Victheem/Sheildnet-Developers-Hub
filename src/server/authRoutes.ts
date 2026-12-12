@@ -412,12 +412,12 @@ export async function ensureAuthSeeded(): Promise<void> {
       const coreDevelopers = [
         {
           id: 'dev-grandview',
-          name: 'Grandview Estates Ltd',
+          name: 'Atasun Group',
           slug: 'grandview-estates',
-          contactPerson: 'Arc. Babatunde Adeleke',
+          contactPerson: 'AMB Sunday Atawodi (Founder & CEO)',
           businessEmail: 'info@grandviewestates.ng',
           phone: '+2348035550192',
-          address: 'Plot 14B, Cadastral Zone B08, Jahi District, Abuja FCT',
+          address: '5, Ikeja Close, Off Oyo Street, Area 2, Garki, Abuja FCT',
           status: 'ACTIVE',
           registrationDate: '2025-11-12',
           subscriptionPlan: 'Professional',
@@ -480,12 +480,12 @@ export async function ensureAuthSeeded(): Promise<void> {
         {
           id: 'estate-velvet-villa',
           developerId: 'dev-grandview',
-          developerName: 'Grandview Estates Ltd',
+          developerName: 'Atasun Group',
           name: 'Velvet Villa Estate, Apo Gude',
           slug: 'velvet-villa-apo-gude',
-          tagline: 'Flagship Residential Sanctuary with Verified FCDA Title & Paved Infrastructure',
+          tagline: 'Powered by Atasun Group — Modern Villas, Duplexes & Verified FCDA Plots in Apo Gude',
           description:
-            'Velvet Villa Estate in Apo Gude, Abuja FCT offers demarcated 250sqm, 350sqm, and 500sqm residential plots with verified FCDA cadastral records, solar-lit boulevards, and 24/7 estate security.',
+            'Powered by Atasun Group, Velvet Villa Estate in Apo Gude, Abuja FCT offers demarcated 250sqm, 350sqm, and 500sqm residential plots with modern villas, duplexes, landscaped gardens, smart home integration, and 24/7 estate security.',
           locationState: 'FCT Abuja',
           locationCity: 'Abuja',
           district: 'Apo Gude',

@@ -37,6 +37,10 @@ import {
   Sparkles,
   PlayCircle,
   Video,
+  ExternalLink,
+  Award,
+  Globe,
+  Briefcase,
 } from 'lucide-react';
 
 interface EstateDetailPageProps {
@@ -458,8 +462,8 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
 
   return (
     <div className="min-h-screen bg-slate-100/80 text-slate-900 pb-24">
-      {/* Slim Top Breadcrumb & Section Anchor Bar */}
-      <div className="bg-white border-b border-slate-200 py-2.5 px-4 sm:px-6 lg:px-10 sticky top-16 z-30">
+      {/* Slim Top Breadcrumb & Section Anchor Bar — sits flush beneath the main Navbar with zero gap or overlap */}
+      <div className="relative z-20 bg-white border-b border-slate-200 py-2.5 px-4 sm:px-6 lg:px-10 shadow-xs">
         <div className="w-full flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -487,6 +491,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                     { id: 'velvet-official-gallery', label: 'Masterplan & Flyer' },
                     { id: 'velvet-prototype-walkthrough', label: 'Prototype Walkthrough' },
                     { id: 'velvet-3d-land-layout', label: '3D Land Size' },
+                    { id: 'atasun-group-profile', label: 'Atasun Group' },
                   ]
                 : []),
               { id: 'cadastral-board', label: 'Cadastral Map' },
@@ -521,7 +526,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
       </div>
 
       {/* Main Full-Width Container */}
-      <div className="w-full px-3 sm:px-6 lg:px-8 pt-5 space-y-6">
+      <div className="w-full px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 space-y-6">
         {/* 1. HERO SHOWCASE CAROUSEL BANNER (Matching Attached Screenshot) */}
         <section
           onMouseEnter={() => setHeroHovered(true)}
@@ -565,17 +570,17 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
           </button>
 
           {/* Hero Foreground Content */}
-          <div className="relative z-10 px-6 sm:px-14 pt-8 pb-6 lg:pt-10 lg:pb-7">
-            {/* Concise Top Metadata Strip */}
-            <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold mb-4">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 tracking-wider uppercase">
-                <ShieldCheck className="w-3.5 h-3.5" />
+          <div className="relative z-10 px-6 sm:px-14 pt-9 pb-7 lg:pt-11 lg:pb-8">
+            {/* Concise Top Metadata Strip — clearly spaced and visible across all viewports */}
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold mb-5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-500/25 text-sky-200 border border-sky-400/40 tracking-wider uppercase shadow-xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                 <span>{currentSlide.eyebrowLeft}</span>
               </span>
-              <span className="text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1 rounded">
+              <span className="inline-flex items-center px-3 py-1.5 rounded-md bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 shadow-xs">
                 {currentSlide.eyebrowMid}
               </span>
-              <span className="text-slate-300 hidden sm:inline">
+              <span className="inline-flex items-center px-3 py-1.5 rounded-md bg-slate-900/80 text-white border border-white/25 shadow-xs">
                 {currentSlide.eyebrowRight}
               </span>
             </div>
@@ -1462,6 +1467,166 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
             </div>
           )}
         </section>
+
+        {/* 4B. POWERED BY ATASUN GROUP — DEVELOPER LEADERSHIP, SPECIALTIES & ABUJA CORRIDORS */}
+        {isVelvetVilla && (
+          <section
+            id="atasun-group-profile"
+            className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-28"
+          >
+            {/* Dark Navy Executive Header Band */}
+            <div className="bg-[#0b1526] text-white px-6 py-6 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800">
+              <div className="space-y-1.5 max-w-3xl">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-bold uppercase tracking-widest">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Powered by Atasun Group</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight">
+                  Atasun Group — Abuja Real Estate &amp; Housing Developer
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Atasun Group is a real estate and housing developer in Abuja known for its flagship Velvet Villa Estate residential developments across the city and surrounding high-growth corridors.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a
+                  href="https://www.facebook.com/search/top?q=Velvet%20Villa%20Estate%20By%20Atasun%20Group"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Facebook: Velvet Villa By Atasun Group</span>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/search/results/all/?keywords=AMB%20Atawodi%20Sunday"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Briefcase className="w-3.5 h-3.5 text-sky-400" />
+                  <span>LinkedIn: AMB Atawodi Sunday</span>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </a>
+              </div>
+            </div>
+
+            {/* Structured 3-Column Executive Profile */}
+            <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Column 1: Leadership & Background */}
+              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-5 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-900">
+                    <User className="w-4 h-4 text-sky-600" />
+                    <span>Leadership &amp; Background</span>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
+                      Founder &amp; CEO
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900 mt-0.5">
+                      AMB Sunday Atawodi
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      Executive Chairman &amp; Chief Executive Officer, Atasun Group
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Beyond housing and real estate development in Abuja, Atasun Group is connected to <strong className="text-slate-900">oil consultancy</strong>, <strong className="text-slate-900">mining</strong>, and community-focused philanthropic initiatives through the <strong className="text-slate-900">Atasun Foundation</strong>.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/70">
+                  {['Real Estate & Housing', 'Oil Consultancy', 'Mining', 'Atasun Foundation'].map(
+                    (sector) => (
+                      <span
+                        key={sector}
+                        className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700"
+                      >
+                        {sector}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {/* Column 2: Specialties & Housing Offerings */}
+              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-5 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-900">
+                    <Building2 className="w-4 h-4 text-sky-600" />
+                    <span>Specialties &amp; Housing Offerings</span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    <strong className="text-slate-900">Velvet Villa Estate</strong> is developed and marketed as a premier residential enclave offering modern villas, duplexes, and demarcated land plots tailored for both homeowners and long-term real estate investors.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-700">
+                    {[
+                      'Spacious architectural floor layouts for family living',
+                      'Landscaped gardens and green recreational zones',
+                      'Smart home integration and modern utility readiness',
+                      'Contemporary architectural finishes and gated security',
+                    ].map((feature) => (
+                      <li key={feature} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-200/70">
+                  Available in <strong className="text-slate-800">250 sqm</strong> Terrace,{' '}
+                  <strong className="text-slate-800">350 sqm</strong> Semi-Detached &amp;{' '}
+                  <strong className="text-slate-800">500 sqm</strong> Fully Detached plots.
+                </div>
+              </div>
+
+              {/* Column 3: Abuja Corridors & Land-Banking Options */}
+              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-5 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-900">
+                    <MapPin className="w-4 h-4 text-sky-600" />
+                    <span>Abuja Corridors &amp; Plot Options</span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Across Abuja and its high-appreciation growth axes, Atasun Group offers residential plots, duplex allocations, and structured land-banking &amp; investment options:
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { name: 'Apo Gude', tag: 'Flagship' },
+                      { name: 'Kugbo / Asokoro', tag: 'Corridor' },
+                      { name: 'Kyami (Airport Rd)', tag: 'Corridor' },
+                      { name: 'Kubwa Exp. (Kaba)', tag: 'Corridor' },
+                      { name: 'Giri', tag: 'Growth Axis' },
+                      { name: 'Karu', tag: 'Residential' },
+                      { name: 'Kuje', tag: 'Land Banking' },
+                      { name: 'Investment Plots', tag: 'Flexible Plans' },
+                    ].map((corridor) => (
+                      <div
+                        key={corridor.name}
+                        className="px-2.5 py-2 rounded-lg bg-white border border-slate-200 flex flex-col"
+                      >
+                        <span className="text-xs font-bold text-slate-900 leading-tight">
+                          {corridor.name}
+                        </span>
+                        <span className="text-[10px] font-semibold text-sky-600 mt-0.5">
+                          {corridor.tag}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
+                  Corporate Office: <strong className="text-slate-800">5, Ikeja Close, Off Oyo Street, Area 2, Garki, Abuja</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* 5. COMPANY IN CHARGE (DEVELOPER & LAND CUSTODIAN) + STATUTORY DOCUMENTS */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">

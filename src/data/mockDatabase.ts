@@ -17,12 +17,12 @@ import {
 export const INITIAL_DEVELOPERS: Developer[] = [
   {
     id: 'dev-grandview',
-    name: 'Grandview Estates Ltd',
-    slug: 'grandview-estates',
-    contactPerson: 'Alhaji Mansur Danjuma',
+    name: 'Atasun Group',
+    slug: 'atasun-group',
+    contactPerson: 'AMB Sunday Atawodi (Founder & CEO)',
     businessEmail: 'info@grandviewestates.ng',
     phone: '+234 803 555 0192',
-    address: 'Plot 418 Constitution Avenue, Central Business District, Abuja FCT',
+    address: '5, Ikeja Close, Off Oyo Street, Area 2, Garki, Abuja FCT',
     status: 'ACTIVE',
     registrationDate: '2026-01-15',
     subscriptionPlan: 'Professional',
@@ -91,12 +91,12 @@ export const INITIAL_ESTATES: Estate[] = [
   {
     id: 'estate-velvet-villa',
     developerId: 'dev-grandview',
-    developerName: 'Grandview Estates Ltd',
+    developerName: 'Atasun Group',
     name: 'Velvet Villa, Apo Gude',
     slug: 'velvet-villa-apo-gude',
-    tagline: 'Premier Residential Community in the Serene Apo Gude Foothills, Abuja',
+    tagline: 'Powered by Atasun Group — Modern Villas, Duplexes & Land Plots in Apo Gude, Abuja',
     description:
-      'Velvet Villa is a master-planned, high-standard residential enclave situated in Apo Gude, Abuja FCT. Designed for discerning homeowners and long-term land banking investors, the estate features strictly demarcated plots, verified survey coordinates, dual asphalted access ways, planned underground electrical conduit systems, concrete drainage channels, and 24/7 guarded gatehouse security. All plot allocations conform to approved FCDA layout guidelines.',
+      'Powered by Atasun Group, Velvet Villa Estate is a flagship residential development in Apo Gude, Abuja FCT offering modern villas, duplexes, and land plots geared toward homeowners and real estate investors. Designed with spacious layouts, landscaped gardens, smart home integration, contemporary finishes, dual asphalted access ways, concrete drainage channels, and 24/7 guarded gatehouse security, all allocations conform to approved FCDA layout guidelines.',
     locationState: 'Federal Capital Territory',
     locationCity: 'Abuja',
     district: 'Apo Gude',
@@ -194,7 +194,7 @@ export const INITIAL_ESTATES: Estate[] = [
         issueDate: '2026-01-19',
         verifiedStatus: 'VERIFIED',
         verificationHash: 'SHA256:8F4A219C-E3B041D9-VV26',
-        surveyorOrArchitect: 'Grandview Legal & AGIS Land Registry',
+        surveyorOrArchitect: 'Atasun Group Legal & AGIS Land Registry',
         summary:
           'Registered Statutory Right of Occupancy and Deed of Assignment covering 14.8 Hectares in Apo Gude District, Abuja FCT. Certified free of government acquisition or litigation encumbrances.',
         specifications: [
@@ -1499,7 +1499,7 @@ export const INITIAL_MAINTENANCE_ORDERS: MaintenanceWorkOrder[] = [
 export const INITIAL_COMMERCIAL_CONTRACTS: CommercialContractRecord[] = [
   {
     id: 'com-801',
-    developerName: 'Grandview Estates Ltd',
+    developerName: 'Atasun Group',
     revenueStream: 'Setup & Onboarding Fee',
     invoicedAmount: 750000,
     collectedAmount: 750000,
@@ -1510,7 +1510,7 @@ export const INITIAL_COMMERCIAL_CONTRACTS: CommercialContractRecord[] = [
   },
   {
     id: 'com-802',
-    developerName: 'Grandview Estates Ltd',
+    developerName: 'Atasun Group',
     revenueStream: 'Monthly SaaS Subscription',
     invoicedAmount: 450000,
     collectedAmount: 450000,
@@ -1532,7 +1532,7 @@ export const INITIAL_COMMERCIAL_CONTRACTS: CommercialContractRecord[] = [
   },
   {
     id: 'com-804',
-    developerName: 'Grandview Estates Ltd',
+    developerName: 'Atasun Group',
     revenueStream: 'AI Usage Package',
     invoicedAmount: 85000,
     collectedAmount: 0,
@@ -1582,7 +1582,7 @@ export const INITIAL_AUDIT_LOGS: AuditLogItem[] = [
     action: 'MARKETPLACE_ENQUIRY_CREATED',
     targetEntity: 'LEAD',
     targetRef: 'lead-201',
-    details: 'Inbound enquiry submitted on Velvet Villa detail page. Automatically routed to Grandview CRM.',
+    details: 'Inbound enquiry submitted on Velvet Villa detail page. Automatically routed to Atasun Group CRM.',
   },
 ];
 

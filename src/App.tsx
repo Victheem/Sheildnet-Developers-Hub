@@ -22,6 +22,7 @@ import { RegisterPage } from './components/pages/RegisterPage';
 import { WorkspaceSelectorPage } from './components/pages/WorkspaceSelectorPage';
 import { AccessDeniedPage } from './components/pages/AccessDeniedPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
+import { VerifiedMarketplacePage } from './components/pages/VerifiedMarketplacePage';
 
 function getOrCreateVisitorSessionId(): string {
   try {
@@ -305,6 +306,14 @@ const MainAppContent: React.FC = () => {
             onOpenDeveloperModal={() => setDeveloperModalOpen(true)}
           />
         );
+      case '/market':
+      case '/marketplace':
+        return (
+          <VerifiedMarketplacePage
+            onSelectEstate={(estateId) => setSelectedMarketplaceEstateId(estateId)}
+            onNavigate={navigate}
+          />
+        );
       case '/properties':
         return (
           <PlotInventoryPage
@@ -362,7 +371,7 @@ const MainAppContent: React.FC = () => {
       )}
 
       {/* Main Content with Smooth Page Transitions */}
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className="flex-1 w-full overflow-x-clip">
         <AnimatePresence mode="wait">
           <motion.div
             key={pageKey}
