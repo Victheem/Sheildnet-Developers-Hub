@@ -164,7 +164,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative bg-slate-950 text-white overflow-hidden py-20 lg:py-28 px-4 sm:px-8"
+        className="relative bg-slate-950 text-white overflow-hidden pt-14 lg:pt-20 pb-6 lg:pb-8 px-4 sm:px-8"
       >
         {/* Animated Background Slides with Subtle Ken Burns Zoom */}
         <div className="absolute inset-0 z-0">
@@ -394,7 +394,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
       </section>
 
       {/* 2. Featured Participating Estates Section */}
-      <section id="featured-estates" className="py-16 sm:py-24 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
+      <section id="featured-estates" className="pt-6 sm:pt-8 pb-14 sm:pb-20 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

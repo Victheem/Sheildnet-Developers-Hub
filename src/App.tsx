@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth, WorkspaceRoleKey } from './context/AuthContext';
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { Navbar } from './components/common/Navbar';
+import { Navbar, PLATFORM_LOGO_SRC } from './components/common/Navbar';
 import { ToastContainer } from './components/common/ToastContainer';
 import { MarketplaceHome } from './components/marketplace/MarketplaceHome';
 import { EstateDetailPage } from './components/marketplace/EstateDetailPage';
@@ -11,7 +11,7 @@ import { WorkspaceLayout } from './components/workspace/WorkspaceLayout';
 import { Plot } from './types';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { Loader2, Shield } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ExploreEstatesPage } from './components/pages/ExploreEstatesPage';
 import { PlotInventoryPage } from './components/pages/PlotInventoryPage';
 import { HowItWorksPage } from './components/pages/HowItWorksPage';
@@ -77,6 +77,12 @@ const MainAppContent: React.FC = () => {
 
   const [location, setLocation] = useState<ParsedLocation>(readBrowserLocation);
   const [developerModalOpen, setDeveloperModalOpen] = useState(false);
+  const [initialSplashVisible, setInitialSplashVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setInitialSplashVisible(false), 650);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const navigate = useCallback(
     (target: string, options?: { replace?: boolean }) => {
@@ -257,13 +263,17 @@ const MainAppContent: React.FC = () => {
     if (isProtectedWorkspaceRoute || isSelectorRoute) {
       if (authLoading) {
         return (
-          <div className="min-h-[calc(100vh-72px)] flex flex-col items-center justify-center bg-slate-50 gap-3 text-slate-600">
-            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-sky-400 flex items-center justify-center shadow-lg">
-              <Shield className="w-6 h-6" />
+          <div className="min-h-[calc(100vh-72px)] flex flex-col items-center justify-center bg-slate-50 gap-4 text-slate-600 p-6">
+            <div className="logo-shine-pulse logo-surface bg-white px-5 py-3 rounded-2xl border border-sky-300/70 shadow-xl">
+              <img
+                src={PLATFORM_LOGO_SRC}
+                alt="ShieldNet Hub"
+                className="h-20 sm:h-24 w-auto object-contain rounded-lg"
+              />
             </div>
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-              <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
-              <span>Verifying ShieldNet Hub session & workspace permissions...</span>
+              <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
+              <span>Verifying ShieldNet Hub session &amp; workspace permissions...</span>
             </div>
           </div>
         );
@@ -365,6 +375,31 @@ const MainAppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-sky-500 selection:text-white">
+      {/* Branded Initial App Loading Splash using Official ShieldNet Hub Logo */}
+      <AnimatePresence>
+        {(initialSplashVisible || authLoading) && (
+          <motion.div
+            key="shieldnet-logo-loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center gap-4 p-6"
+          >
+            <div className="logo-shine-pulse logo-surface bg-white px-6 py-3.5 rounded-2xl border border-sky-400/50 shadow-2xl">
+              <img
+                src={PLATFORM_LOGO_SRC}
+                alt="ShieldNet Hub Loading"
+                className="h-20 sm:h-24 w-auto object-contain rounded-lg"
+              />
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-300">
+              <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+              <span>Loading ShieldNet Hub...</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Unified Public Navigation Bar (hidden inside dedicated workspace routes where WorkspaceLayout renders the authenticated shell) */}
       {!isProtectedWorkspaceRoute && (
         <Navbar currentPath={pathname} onNavigate={navigate} />
