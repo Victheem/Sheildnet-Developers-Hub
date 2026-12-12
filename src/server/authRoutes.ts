@@ -1,5 +1,6 @@
 import crypto from 'crypto';
-import { Router, Request, Response, NextFunction } from 'express';
+import express from 'express';
+import type { Router, Request, Response, NextFunction } from 'express';
 import { eq, and, desc, gt, or, ilike, sql } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '../db/index.ts';
 import {
@@ -1048,7 +1049,7 @@ export function requireRole(role: WorkspaceRoleKey) {
 // Router Factory
 // ---------------------------------------------------------------------------
 export function createAuthAndWorkspaceRouter(): Router {
-  const router = Router();
+  const router = express.Router();
 
   router.use(attachSession);
   router.use(verifyCsrf);

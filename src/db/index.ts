@@ -1,9 +1,12 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import pg from 'pg';
+import type { Pool as PgPool } from 'pg';
 import * as schema from './schema.ts';
 
+const { Pool } = pg;
+
 declare global {
-  var _postgresPool: Pool | undefined;
+  var _postgresPool: PgPool | undefined;
 }
 
 /**
@@ -22,7 +25,7 @@ export const isDatabaseConfigured = (): boolean => {
  * Creates or retrieves the cached PostgreSQL connection pool using the object method.
  * Does not perform eager startup probes; connections are established lazily on-demand.
  */
-export const createPool = (): Pool | null => {
+export const createPool = (): PgPool | null => {
   if (!isDatabaseConfigured()) {
     return null;
   }
