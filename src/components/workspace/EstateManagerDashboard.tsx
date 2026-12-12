@@ -346,11 +346,11 @@ export const EstateManagerDashboard: React.FC = () => {
             <Building className="w-4 h-4 text-sky-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tabular-nums">
-            {activeLiveEstate?.totalPlots ?? contextEstate?.totalPlots ?? 48} Plots
+            {(activeLiveEstate?.totalPlots ?? contextEstate?.totalPlots ?? 1000).toLocaleString()} Plots
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            {activeLiveEstate?.availablePlots ?? contextEstate?.availablePlots ?? 0} available ·{' '}
-            {activeLiveEstate?.soldPlots ?? contextEstate?.soldPlots ?? 0} sold
+            {(activeLiveEstate?.availablePlots ?? contextEstate?.availablePlots ?? 0).toLocaleString()} available ·{' '}
+            {(activeLiveEstate?.soldPlots ?? contextEstate?.soldPlots ?? 0).toLocaleString()} sold
           </div>
         </div>
 

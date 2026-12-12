@@ -174,8 +174,10 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                       <span className="text-white">{est.plotSizesAvailable.join(' · ')}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Available Inventory:</span>
-                      <span className="text-emerald-400 font-bold">{est.availablePlots} plots</span>
+                      <span className="text-slate-400">Estate Capacity:</span>
+                      <span className="text-emerald-400 font-bold">
+                        {est.totalPlots.toLocaleString()} total ({est.availablePlots.toLocaleString()} available)
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -263,10 +265,12 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                 {/* Body Details */}
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 mb-2">
                       <span className="font-semibold text-slate-700">{estate.developerName}</span>
                       <span>·</span>
-                      <span className="text-emerald-700 font-medium">{estate.availablePlots} Plots Left</span>
+                      <span className="text-sky-600 font-semibold">{estate.totalPlots.toLocaleString()} Plots</span>
+                      <span>·</span>
+                      <span className="text-emerald-700 font-medium">{estate.availablePlots.toLocaleString()} Available</span>
                     </div>
 
                     <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">

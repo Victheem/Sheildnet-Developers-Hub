@@ -28,11 +28,11 @@ const HERO_SLIDES = [
   {
     id: 'slide-velvet-villa',
     estateId: 'estate-velvet-villa',
-    badge: 'Flagship Pilot · Apo Gude, Abuja FCT',
+    badge: 'Flagship Pilot · Apo Gude, Abuja FCT · 1,000 Plots',
     titlePrefix: 'Find Your Next Property.',
     titleHighlight: 'Own With Confidence.',
     subtitle:
-      'Velvet Villa Estate — verified cadastral demarcations, FCDA-aligned documentation, paved roads, and flexible payment milestones.',
+      'Velvet Villa Estate — 1,000-plot masterplanned development with verified cadastral demarcations, FCDA-aligned documentation, paved roads, and flexible payment milestones.',
     priceTag: 'From ₦7,000,000',
     image: '/src/assets/images/hero_abuja_estate_1794323126147.jpg',
   },
@@ -478,12 +478,12 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                 {/* Card Content */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 mb-3">
                       <span className="font-semibold text-slate-700">{estate.developerName}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{estate.availablePlots} Plots Available</span>
+                      <span className="font-semibold text-sky-600">{estate.totalPlots.toLocaleString()} Total Plots</span>
                       <span aria-hidden="true">·</span>
-                      <span>{estate.infrastructure.length} Milestones</span>
+                      <span>{estate.availablePlots.toLocaleString()} Available</span>
                     </div>
 
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-4">

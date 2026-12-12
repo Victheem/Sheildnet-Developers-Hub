@@ -156,16 +156,16 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
                 <div className="grid grid-cols-3 gap-3 mb-6 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-slate-400 block">Total Plots</span>
-                    <strong className="text-lg font-bold text-slate-900 tabular-nums">{velvetVillaEstate.totalPlots}</strong>
+                    <strong className="text-lg font-bold text-slate-900 tabular-nums">{velvetVillaEstate.totalPlots.toLocaleString()}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-slate-400 block">Available</span>
-                    <strong className="text-lg font-bold text-emerald-600 tabular-nums">{velvetVillaEstate.availablePlots}</strong>
+                    <strong className="text-lg font-bold text-emerald-600 tabular-nums">{velvetVillaEstate.availablePlots.toLocaleString()}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-slate-400 block">Reserved/Sold</span>
                     <strong className="text-lg font-bold text-sky-600 tabular-nums">
-                      {velvetVillaEstate.reservedPlots + velvetVillaEstate.soldPlots}
+                      {(velvetVillaEstate.reservedPlots + velvetVillaEstate.soldPlots).toLocaleString()}
                     </strong>
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
                 <div className="space-y-2 text-xs text-slate-600 mb-6">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>FCDA Verified Cadastral Layout & 48 Demarcated Plots</span>
+                    <span>FCDA Verified Cadastral Layout &amp; 1,000 Demarcated Plots</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />

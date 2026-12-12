@@ -422,7 +422,7 @@ export async function ensureAuthSeeded(): Promise<void> {
           registrationDate: '2025-11-12',
           subscriptionPlan: 'Professional',
           estatesCount: 1,
-          totalPlotsManaged: 48,
+          totalPlotsManaged: 1000,
         },
         {
           id: 'dev-lovegate',
@@ -494,10 +494,10 @@ export async function ensureAuthSeeded(): Promise<void> {
           plotSizesAvailable: ['250sqm', '350sqm', '500sqm'],
           status: 'SELLING',
           amenities: ['Perimeter Fencing', 'Paved Access Roads', '24/7 Security Gatehouse', 'Solar Streetlights', 'Central Drainage'],
-          totalPlots: 48,
-          availablePlots: 22,
-          reservedPlots: 8,
-          soldPlots: 18,
+          totalPlots: 1000,
+          availablePlots: 680,
+          reservedPlots: 120,
+          soldPlots: 200,
           developerVerified: true,
         },
         {
@@ -577,6 +577,27 @@ export async function ensureAuthSeeded(): Promise<void> {
           .values(est)
           .onConflictDoNothing({ target: estates.id });
       }
+
+      // Sync Velvet Villa Estate to 1,000 total plots & Atasun Group branding if an earlier seed exists
+      await db
+        .update(developers)
+        .set({
+          name: 'Atasun Group',
+          contactPerson: 'AMB Sunday Atawodi (Founder & CEO)',
+          totalPlotsManaged: 1000,
+        })
+        .where(and(eq(developers.id, 'dev-grandview'), sql`${developers.totalPlotsManaged} < 1000`));
+
+      await db
+        .update(estates)
+        .set({
+          developerName: 'Atasun Group',
+          totalPlots: 1000,
+          availablePlots: 680,
+          reservedPlots: 120,
+          soldPlots: 200,
+        })
+        .where(and(eq(estates.id, 'estate-velvet-villa'), sql`${estates.totalPlots} < 1000`));
 
       // 2. Seed non-admin demo accounts with scrypt password hashes
       const demoAccounts: Array<{

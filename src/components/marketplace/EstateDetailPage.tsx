@@ -330,16 +330,16 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
       id: 'overview',
       tabLabel: '1  Estate Overview',
       eyebrowLeft: `${estate.district.toUpperCase()}, ${estate.locationCity.toUpperCase()}`,
-      eyebrowMid: `${availablePlotsList.length} Available · ${takenPlotsCount} Taken Plots`,
+      eyebrowMid: `${estate.totalPlots.toLocaleString()} Total Plots · ${estate.availablePlots.toLocaleString()} Available`,
       eyebrowRight: `${estate.status} · Verified Cadastral Survey`,
       title: estate.name,
       subtitle: estate.tagline,
       description: estate.description,
       cards: [
         {
-          label: 'LIVE PLOT INVENTORY',
-          value: `${availablePlotsList.length} Available / ${takenPlotsCount} Taken`,
-          sub: `${reservedPlotsList.length} Reserved · ${soldPlotsList.length} Sold of ${estatePlots.length} Mapped Plots`,
+          label: 'ESTATE PLOT INVENTORY',
+          value: `${estate.totalPlots.toLocaleString()} Total Plots`,
+          sub: `${estate.availablePlots.toLocaleString()} Available · ${(estate.reservedPlots + estate.soldPlots).toLocaleString()} Taken (${estatePlots.length} Featured on Map)`,
         },
         {
           label: 'APPROVED STARTING PRICE',
@@ -370,7 +370,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
         },
         {
           label: 'PORTFOLIO TRACK RECORD',
-          value: `${developer?.totalPlotsManaged || estate.totalPlots} Managed Plots`,
+          value: `${(developer?.totalPlotsManaged || estate.totalPlots).toLocaleString()} Managed Plots`,
           sub: `${developer?.estatesCount || 1} Active Masterplanned Estate(s)`,
         },
         {
@@ -1724,7 +1724,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                 </div>
                 <div className="p-3 rounded-xl bg-slate-900 text-white text-center">
                   <div className="text-base font-extrabold tabular-nums">
-                    {developer?.totalPlotsManaged || estate.totalPlots}
+                    {(developer?.totalPlotsManaged || estate.totalPlots).toLocaleString()}
                   </div>
                   <div className="text-[10px] text-slate-400 uppercase tracking-wider">
                     Plots Managed

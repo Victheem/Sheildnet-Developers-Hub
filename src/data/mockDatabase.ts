@@ -27,7 +27,7 @@ export const INITIAL_DEVELOPERS: Developer[] = [
     registrationDate: '2026-01-15',
     subscriptionPlan: 'Professional',
     estatesCount: 1,
-    totalPlotsManaged: 48,
+    totalPlotsManaged: 1000,
   },
   {
     id: 'dev-apex',
@@ -171,10 +171,10 @@ export const INITIAL_ESTATES: Estate[] = [
         notes: 'Geophysical survey confirmed aquifier depth at 92m. Drilling rig scheduled.',
       },
     ],
-    totalPlots: 48,
-    availablePlots: 31,
-    reservedPlots: 9,
-    soldPlots: 8,
+    totalPlots: 1000,
+    availablePlots: 680,
+    reservedPlots: 120,
+    soldPlots: 200,
     approvedPaymentOptions: [
       'Outright Payment (5% Prompt Allocation Discount)',
       '6-Month Structured Milestone Plan (30% Initial Deposit)',
@@ -200,7 +200,7 @@ export const INITIAL_ESTATES: Estate[] = [
         specifications: [
           { label: 'Title Classification', value: 'Statutory Right of Occupancy (FCDA)' },
           { label: 'AGIS File Number', value: 'MISC-104892 / APO-GUDE' },
-          { label: 'Total Land Mass', value: '14.8 Hectares (48 Demarcated Plots)' },
+          { label: 'Total Land Mass', value: '1,000 Demarcated Plots (Masterplan Estate)' },
           { label: 'C of O Processing', value: 'Final C of O Lodgement Verified' },
         ],
       },
@@ -219,7 +219,7 @@ export const INITIAL_ESTATES: Estate[] = [
         summary:
           'Approved masterplan demarcating Sectors A, B, and C, dual-carriage 15m main boulevard, concrete stormwater channels, solar utility easements, and recreational parks.',
         specifications: [
-          { label: 'Approved Plots', value: '48 Parcels (250 / 350 / 500 sqm)' },
+          { label: 'Approved Plots', value: '1,000 Parcels (250 / 350 / 500 sqm)' },
           { label: 'Road Corridor Width', value: '15.0m Primary · 12.0m Secondary' },
           { label: 'Green & Civic Ratio', value: '14.5% Open Park & Utility Reserve' },
           { label: 'Approval Status', value: 'Endorsed for Allocation & Sale' },
