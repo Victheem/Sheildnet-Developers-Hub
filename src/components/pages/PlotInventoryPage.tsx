@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { PropertyDocumentsModal } from '../marketplace/PropertyDocumentsModal';
 import { PlotDetailPage } from '../marketplace/PlotDetailPage';
+import { AdminMediaShowcase } from '../marketplace/AdminMediaShowcase';
 import { getPlotPrototype } from '../../utils/plotPrototypes';
 
 interface PlotInventoryPageProps {
@@ -149,6 +150,15 @@ export const PlotInventoryPage: React.FC<PlotInventoryPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Admin Published Property & Video Showcases */}
+      <AdminMediaShowcase
+        location="PROPERTIES_INVENTORY"
+        sectionEyebrow="Featured Property Releases"
+        sectionTitle="Uploaded Properties & Walkthrough Tours"
+        sectionSubtitle="Latest verified properties, images, and walkthrough videos published to Inventory."
+        onSelectEstate={onSelectEstate}
+      />
 
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-8">
         {/* Filters Strip */}

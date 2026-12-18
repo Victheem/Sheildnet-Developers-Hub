@@ -20,7 +20,9 @@ import {
   UserCog,
   Briefcase,
   Plus,
+  Upload,
 } from 'lucide-react';
+import { AdminMediaPublisher } from './AdminMediaPublisher';
 
 interface OnboardingAppRow {
   id: string;
@@ -108,7 +110,7 @@ type AdminModalKind =
   | 'ASSIGN_USER';
 
 export const PlatformAdminLivePanel: React.FC = () => {
-  const { developers: ctxDevelopers, estates: ctxEstates, showToast } = usePlatform();
+  const { developers: ctxDevelopers, estates: ctxEstates, adminMediaListings, showToast } = usePlatform();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +119,7 @@ export const PlatformAdminLivePanel: React.FC = () => {
   const [liveDevs, setLiveDevs] = useState<AdminDeveloperRow[]>([]);
   const [liveEstates, setLiveEstates] = useState<AdminEstateRow[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditRow[]>([]);
-  const [subTab, setSubTab] = useState<'APPLICATIONS' | 'USERS' | 'DIRECTORY' | 'AUDIT'>('APPLICATIONS');
+  const [subTab, setSubTab] = useState<'APPLICATIONS' | 'MEDIA_PUBLISHER' | 'USERS' | 'DIRECTORY' | 'AUDIT'>('APPLICATIONS');
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   // Unified Admin Provisioning / Assignment Modal State
@@ -537,6 +539,15 @@ export const PlatformAdminLivePanel: React.FC = () => {
               )}
             </button>
             <button
+              onClick={() => setSubTab('MEDIA_PUBLISHER')}
+              className={`px-3 py-1.5 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer ${
+                subTab === 'MEDIA_PUBLISHER' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Media Publisher ({adminMediaListings.length})</span>
+            </button>
+            <button
               onClick={() => setSubTab('USERS')}
               className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
                 subTab === 'USERS' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
@@ -577,7 +588,16 @@ export const PlatformAdminLivePanel: React.FC = () => {
         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">
           Quick Add &amp; Assign Controls (ShieldNet Platform Admin Only)
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSubTab('MEDIA_PUBLISHER')}
+            className="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>+ Upload Media/Price</span>
+          </button>
+
           <button
             type="button"
             onClick={() => openModal('ADD_DEVELOPER')}
@@ -856,6 +876,8 @@ export const PlatformAdminLivePanel: React.FC = () => {
             </div>
           </div>
         )}
+
+        {subTab === 'MEDIA_PUBLISHER' && <AdminMediaPublisher />}
 
         {subTab === 'AUDIT' && (
           <div className="overflow-x-auto max-h-72 overflow-y-auto">

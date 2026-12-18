@@ -483,9 +483,9 @@ export async function ensureAuthSeeded(): Promise<void> {
           developerName: 'Atasun Group',
           name: 'Velvet Villa Estate, Apo Gude',
           slug: 'velvet-villa-apo-gude',
-          tagline: 'Powered by Atasun Group — Modern Villas, Duplexes & Verified FCDA Plots in Apo Gude',
+          tagline: 'Powered by Atasun Group — C of O Verified Villas, Duplexes & Plots in Apo Gude',
           description:
-            'Powered by Atasun Group, Velvet Villa Estate in Apo Gude, Abuja FCT offers demarcated 250sqm, 350sqm, and 500sqm residential plots with modern villas, duplexes, landscaped gardens, smart home integration, and 24/7 estate security.',
+            'Powered by Atasun Group, Velvet Villa Estate in Apo Gude, Abuja FCT is a 1,000-plot development backed by a verified Certificate of Occupancy (C of O), offering demarcated 250sqm, 350sqm, and 500sqm plots with extended payment spreads beyond 12 months (18–24 months), modern villas, landscaped gardens, and 24/7 security.',
           locationState: 'FCT Abuja',
           locationCity: 'Abuja',
           district: 'Apo Gude',

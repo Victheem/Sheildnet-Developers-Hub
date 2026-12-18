@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePlatform } from '../../context/PlatformContext';
 import { Estate, Plot } from '../../types';
@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PropertyDocumentsModal } from './PropertyDocumentsModal';
+import { AdminMediaShowcase } from './AdminMediaShowcase';
 import { PLATFORM_LOGO_SRC } from '../common/Navbar';
 
 interface MarketplaceHomeProps {
@@ -76,7 +77,27 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
   onSelectPlotForEnquiry,
   onNavigate,
 }) => {
-  const { estates, plots, setActivePage } = usePlatform();
+  const { estates, plots, setActivePage, adminMediaListings } = usePlatform();
+
+  const heroSlides = useMemo(() => {
+    const adminHeroSlides = adminMediaListings
+      .filter((item) => item.isPublished && item.placementLocations.includes('HOME_HERO'))
+      .map((item) => ({
+        id: `admin-hero-${item.id}`,
+        estateId: item.linkedEstateId || 'estate-velvet-villa',
+        badge: `${item.availabilityLabel} · ${item.district}, ${item.city}`,
+        titlePrefix: item.title,
+        titleHighlight: `₦${item.priceNgn.toLocaleString()}`,
+        subtitle: item.description,
+        priceTag: item.paymentPlanText || `From ₦${item.priceNgn.toLocaleString()}`,
+        image: item.images[0]?.src || '/src/assets/images/hero_abuja_estate_1794323126147.jpg',
+        video: item.videos[0]?.src,
+      }));
+    return [
+      ...adminHeroSlides,
+      ...HERO_SLIDES.map((s) => ({ ...s, video: undefined as string | undefined })),
+    ];
+  }, [adminMediaListings]);
 
   // Hero Slideshow State (4.5s smooth auto-advance with live progress indicator)
   const SLIDE_DURATION_MS = 4500;
@@ -84,14 +105,20 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
   const [heroPaused, setHeroPaused] = useState(false);
 
   useEffect(() => {
-    if (heroPaused) return;
+    if (activeSlide >= heroSlides.length) {
+      setActiveSlide(0);
+    }
+  }, [heroSlides.length, activeSlide]);
+
+  useEffect(() => {
+    if (heroPaused || heroSlides.length === 0) return;
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
-  }, [heroPaused]);
+  }, [heroPaused, heroSlides.length]);
 
-  const currentSlide = HERO_SLIDES[activeSlide];
+  const currentSlide = heroSlides[activeSlide] || heroSlides[0];
 
   const handleInspectDocuments = (estate: Estate, plot: Plot | null = null) => {
     setDocsTarget({ estate, plot });
@@ -169,17 +196,33 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
         {/* Animated Background Slides with Subtle Ken Burns Zoom */}
         <div className="absolute inset-0 z-0">
           <AnimatePresence mode="sync">
-            <motion.img
-              key={currentSlide.id}
-              src={currentSlide.image}
-              alt={currentSlide.badge}
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 0.42, scale: 1.0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 w-full h-full object-cover"
-              referrerPolicy="no-referrer"
-            />
+            {currentSlide.video && currentSlide.image.includes('hero_abuja_estate') ? (
+              <motion.video
+                key={currentSlide.id}
+                src={currentSlide.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.45 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.9 }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            ) : (
+              <motion.img
+                key={currentSlide.id}
+                src={currentSlide.image}
+                alt={currentSlide.badge}
+                initial={{ opacity: 0, scale: 1.08 }}
+                animate={{ opacity: 0.42, scale: 1.0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            )}
           </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/30" />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/65 to-transparent" />
@@ -240,7 +283,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
               <div className="text-[11px] font-semibold text-sky-300/90 flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
                 <span>
-                  Slide {activeSlide + 1} of {HERO_SLIDES.length} ·{' '}
+                  Slide {activeSlide + 1} of {heroSlides.length} ·{' '}
                   {heroPaused ? 'Paused on Hover' : 'Auto-Sliding'}
                 </span>
               </div>
@@ -249,14 +292,14 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                   type="button"
                   aria-label="Previous slide"
                   onClick={() =>
-                    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                    setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
                   }
                   className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <div className="flex items-center gap-1.5">
-                  {HERO_SLIDES.map((s, idx) => (
+                  {heroSlides.map((s, idx) => (
                     <button
                       key={s.id}
                       type="button"
@@ -284,7 +327,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                 <button
                   type="button"
                   aria-label="Next slide"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
                   className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -392,6 +435,15 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
           </motion.div>
         </div>
       </section>
+
+      {/* 1B. Admin Featured Properties & Walkthrough Showcases */}
+      <AdminMediaShowcase
+        location="HOME_FEATURED"
+        sectionEyebrow="Spotlight Releases & Media"
+        sectionTitle="Featured Properties & Walkthrough Tours"
+        sectionSubtitle="Newly uploaded properties, verified pricing, photos, and site walkthrough videos."
+        onSelectEstate={onSelectEstate}
+      />
 
       {/* 2. Featured Participating Estates Section */}
       <section id="featured-estates" className="pt-6 sm:pt-8 pb-14 sm:pb-20 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">

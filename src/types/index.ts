@@ -305,3 +305,52 @@ export interface AIAgentDefinition {
   tokenCostPerRun: number;
   active: boolean;
 }
+
+export type MediaPlacementLocation =
+  | 'HOME_HERO'
+  | 'HOME_FEATURED'
+  | 'PROPERTY_MARKET'
+  | 'EXPLORE_ESTATES'
+  | 'ESTATE_DETAIL'
+  | 'PROPERTIES_INVENTORY';
+
+export interface AdminMediaImage {
+  id: string;
+  name: string;
+  src: string;
+}
+
+export interface AdminMediaVideo {
+  id: string;
+  name: string;
+  src: string;
+  blobKey?: string;
+  mimeType?: string;
+}
+
+export interface AdminMediaListing {
+  id: string;
+  title: string;
+  category: 'LAND' | 'HOUSE' | 'COMMERCIAL' | 'ESTATE_SHOWCASE';
+  priceNgn: number;
+  sizeSqm?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  parkingBays?: number;
+  city: string;
+  district: string;
+  address?: string;
+  titleType: string;
+  paymentPlanText: string;
+  availabilityLabel: string;
+  sellerName: string;
+  linkedEstateId?: string;
+  description: string;
+  highlights: string[];
+  images: AdminMediaImage[];
+  videos: AdminMediaVideo[];
+  placementLocations: MediaPlacementLocation[];
+  isPublished: boolean;
+  createdAt: string;
+}
+

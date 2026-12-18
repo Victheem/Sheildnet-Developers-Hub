@@ -212,7 +212,7 @@ All prices conform strictly to developer approved price schedule. No unauthorize
       return `[SALES COPILOT ACTION BRIEF]
 • Prospect: High-net-worth commercial lead interested in Apo Gude residential development.
 • Key Motivation: Infrastructure delivery guarantee and verified title documentation.
-• Talking Points: Emphasize Velvet Villa's ongoing 60% completed paved road network, perimeter fencing progress, and 12-month zero-interest payment spread.
+• Talking Points: Emphasize Velvet Villa's verified Certificate of Occupancy (C of O), ongoing paved road network, perimeter fencing progress, and flexible extended 18–24 month payment spread.
 • Next Step: Propose Saturday 11:00 AM on-site viewing with Senior Sales Executive.`;
 
     case 'Payment Monitoring Agent':

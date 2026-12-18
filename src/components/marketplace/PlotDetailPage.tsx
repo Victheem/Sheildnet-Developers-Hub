@@ -52,7 +52,7 @@ export const PlotDetailPage: React.FC<PlotDetailPageProps> = ({
 
   const [imgError, setImgError] = useState(false);
   const [mediaMode, setMediaMode] = useState<'RENDER' | 'VIDEO'>('RENDER');
-  const [paymentMonths, setPaymentMonths] = useState<0 | 6 | 12 | 18>(12);
+  const [paymentMonths, setPaymentMonths] = useState<0 | 6 | 12 | 18 | 24>(18);
   const [docsOpen, setDocsOpen] = useState(false);
   const [actionModal, setActionModal] = useState<'RESERVE' | 'VIEWING' | null>(null);
 
@@ -656,6 +656,7 @@ export const PlotDetailPage: React.FC<PlotDetailPageProps> = ({
                 { m: 6 as const, label: '6 Months' },
                 { m: 12 as const, label: '12 Months' },
                 { m: 18 as const, label: '18 Months' },
+                { m: 24 as const, label: '24 Months' },
               ].map((opt) => (
                 <button
                   key={opt.m}

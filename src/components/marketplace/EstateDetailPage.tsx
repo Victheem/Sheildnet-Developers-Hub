@@ -6,6 +6,7 @@ import { getPlotPrototype, VELVET_VILLA_ASSETS } from '../../utils/plotPrototype
 import { PropertyDocumentsModal } from './PropertyDocumentsModal';
 import { PlotDetailPage } from './PlotDetailPage';
 import { VelvetVilla3DLayout } from './VelvetVilla3DLayout';
+import { AdminMediaShowcase } from './AdminMediaShowcase';
 import {
   MapPin,
   CheckCircle2,
@@ -200,7 +201,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
 
   // Interactive payment calculator state
   const [calcSizeIdx, setCalcSizeIdx] = useState<number>(0);
-  const [calcPlanMonths, setCalcPlanMonths] = useState<0 | 6 | 12 | 18>(6);
+  const [calcPlanMonths, setCalcPlanMonths] = useState<0 | 6 | 12 | 18 | 24>(18);
 
   // Modals state
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
@@ -430,7 +431,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
         {
           label: 'PAYMENT FLEXIBILITY',
           value: `${estate.approvedPaymentOptions.length} Approved Plans`,
-          sub: 'Outright Discount · 6, 12 & 18-Month Spreads',
+          sub: 'Outright Discount · 6, 12, 18 & 24-Month Spreads',
         },
       ],
     },
@@ -948,6 +949,15 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
             }}
           />
         )}
+
+        {/* 1D. ADMIN UPLOADED ESTATE SHOWCASES & WALKTHROUGH MEDIA */}
+        <AdminMediaShowcase
+          location="ESTATE_DETAIL"
+          linkedEstateId={estate.id}
+          sectionEyebrow="Verified Media & Offers"
+          sectionTitle={`${estate.name} — Added Media & Available Units`}
+          sectionSubtitle="Newly uploaded images, walkthrough videos, pricing, and offers for this estate."
+        />
 
         {/* 2. INTERACTIVE CADASTRAL LAYOUT BOARD (Exact Match to Attached Screenshot) */}
         <section
@@ -1952,12 +1962,13 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                     2. Select Payment Schedule
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     {[
                       { months: 0 as const, label: 'Outright (5% Off)' },
                       { months: 6 as const, label: '6 Months Spread' },
                       { months: 12 as const, label: '12 Months Spread' },
                       { months: 18 as const, label: '18 Months Spread' },
+                      { months: 24 as const, label: '24 Months Spread' },
                     ].map((opt) => (
                       <button
                         key={opt.months}

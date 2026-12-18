@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Estate } from '../../types';
 import { PropertyDocumentsModal } from '../marketplace/PropertyDocumentsModal';
+import { AdminMediaShowcase } from '../marketplace/AdminMediaShowcase';
 
 interface ExploreEstatesPageProps {
   onSelectEstate: (estateId: string) => void;
@@ -314,6 +315,16 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
           })}
         </div>
       </div>
+
+      {/* Admin Uploaded Estate Spotlights & Videos */}
+      <AdminMediaShowcase
+        location="EXPLORE_ESTATES"
+        sectionEyebrow="Estate Media & Releases"
+        sectionTitle="Estate Video Tours & Featured Releases"
+        sectionSubtitle="Curated estate photography, walkthrough videos, and available allocations."
+        onSelectEstate={onSelectEstate}
+      />
+
       <PropertyDocumentsModal
         isOpen={!!docsEstate}
         onClose={() => setDocsEstate(null)}

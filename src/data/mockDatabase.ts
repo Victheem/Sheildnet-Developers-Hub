@@ -96,7 +96,7 @@ export const INITIAL_ESTATES: Estate[] = [
     slug: 'velvet-villa-apo-gude',
     tagline: 'Powered by Atasun Group — Modern Villas, Duplexes & Land Plots in Apo Gude, Abuja',
     description:
-      'Powered by Atasun Group, Velvet Villa Estate is a flagship residential development in Apo Gude, Abuja FCT offering modern villas, duplexes, and land plots geared toward homeowners and real estate investors. Designed with spacious layouts, landscaped gardens, smart home integration, contemporary finishes, dual asphalted access ways, concrete drainage channels, and 24/7 guarded gatehouse security, all allocations conform to approved FCDA layout guidelines.',
+      'Powered by Atasun Group, Velvet Villa Estate is a flagship 1,000-plot residential development in Apo Gude, Abuja FCT backed by a verified Certificate of Occupancy (C of O). Offering modern villas, duplexes, and land plots with extended payment spread plans beyond 12 months (up to 18 and 24 months), spacious layouts, landscaped gardens, smart home integration, dual asphalted access ways, concrete drainage channels, and 24/7 guarded gatehouse security.',
     locationState: 'Federal Capital Territory',
     locationCity: 'Abuja',
     district: 'Apo Gude',
@@ -179,29 +179,30 @@ export const INITIAL_ESTATES: Estate[] = [
       'Outright Payment (5% Prompt Allocation Discount)',
       '6-Month Structured Milestone Plan (30% Initial Deposit)',
       '12-Month Flexible Spread (25% Initial Deposit)',
-      '18-Month Development Partner Spread',
+      '18-Month Extended Installment Spread (20% Initial Deposit)',
+      '24-Month Long-Term Payment Spread (20% Initial Deposit)',
     ],
     developerVerified: true,
     documents: [
       {
         id: 'doc-vv-land-papers',
-        title: 'FCDA Statutory Right of Occupancy & Registered Deed of Assignment',
+        title: 'FCDA Certificate of Occupancy (C of O) & Registered Deed of Assignment',
         category: 'LAND_PAPERS',
-        categoryLabel: 'Land Papers (R of O & Deed)',
+        categoryLabel: 'Land Papers (C of O)',
         scope: 'ESTATE',
-        registryRef: 'FCDA/AGIS/ABJ/APO-2026-4412',
+        registryRef: 'FCDA/AGIS/COFO/APO-2026-4412',
         issuingAuthority: 'Abuja Geographic Information Systems (AGIS)',
         issueDate: '2026-01-19',
         verifiedStatus: 'VERIFIED',
         verificationHash: 'SHA256:8F4A219C-E3B041D9-VV26',
         surveyorOrArchitect: 'Atasun Group Legal & AGIS Land Registry',
         summary:
-          'Registered Statutory Right of Occupancy and Deed of Assignment covering 14.8 Hectares in Apo Gude District, Abuja FCT. Certified free of government acquisition or litigation encumbrances.',
+          'Perfected FCDA Certificate of Occupancy (C of O) and Registered Deed of Assignment covering Velvet Villa Estate in Apo Gude District, Abuja FCT. Certified free of government acquisition or litigation encumbrances.',
         specifications: [
-          { label: 'Title Classification', value: 'Statutory Right of Occupancy (FCDA)' },
-          { label: 'AGIS File Number', value: 'MISC-104892 / APO-GUDE' },
+          { label: 'Title Classification', value: 'Certificate of Occupancy (C of O — FCDA)' },
+          { label: 'AGIS File Number', value: 'FCDA/COFO/104892 / APO-GUDE' },
           { label: 'Total Land Mass', value: '1,000 Demarcated Plots (Masterplan Estate)' },
-          { label: 'C of O Processing', value: 'Final C of O Lodgement Verified' },
+          { label: 'Title Perfection Status', value: 'Perfected Certificate of Occupancy (C of O) Verified' },
         ],
       },
       {
@@ -766,7 +767,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 7000000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-a02',
@@ -779,7 +780,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 7000000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-a03',
@@ -808,7 +809,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 9800000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-a05',
@@ -821,7 +822,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 9800000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-b01',
@@ -849,7 +850,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 14000000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-b03',
@@ -862,7 +863,7 @@ export const INITIAL_PLOTS: Plot[] = [
     priceApproved: 14000000,
     status: 'AVAILABLE',
     category: 'Residential Regular',
-    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread'],
+    paymentOptions: ['Outright', '6-Month Spread', '12-Month Spread', '18-Month Spread', '24-Month Spread'],
   },
   {
     id: 'plot-vv-b04',

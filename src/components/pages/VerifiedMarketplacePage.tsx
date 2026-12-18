@@ -41,7 +41,7 @@ interface VerifiedMarketListing {
   title: string;
   category: Exclude<MarketAssetCategory, 'ALL'>;
   categoryLabel: string;
-  city: 'Abuja' | 'Lagos';
+  city: string;
   district: string;
   priceNgn: number;
   sizeSqm: number;
@@ -56,6 +56,8 @@ interface VerifiedMarketListing {
   paymentPlanAvailable: boolean;
   featured?: boolean;
   image: string;
+  extraImages?: string[];
+  videos?: Array<{ id: string; name: string; src: string }>;
   summary: string;
   highlights: string[];
 }
@@ -70,8 +72,8 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     district: 'Apo Gude',
     priceNgn: 14000000,
     sizeSqm: 500,
-    titleType: 'FCDA Statutory R of O',
-    registryRef: 'AGIS/APO/VV-500-2026',
+    titleType: 'Certificate of Occupancy (C of O)',
+    registryRef: 'FCDA/COFO/APO/VV-500-2026',
     sellerName: 'Atasun Group',
     estateId: 'estate-velvet-villa',
     availabilityLabel: 'Instant Allocation',
@@ -79,11 +81,11 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     featured: true,
     image: velvetDetachedImg,
     summary:
-      'Prime 500 sqm serviced building plot inside Velvet Villa Estate by Atasun Group. Approved for a 5-bedroom fully detached duplex with BQ, dual paved road access, and 24/7 gated security.',
+      'Prime 500 sqm serviced building plot inside Velvet Villa Estate by Atasun Group with verified Certificate of Occupancy (C of O). Approved for a 5-bedroom fully detached duplex with BQ, dual paved road access, and 24/7 gated security.',
     highlights: [
-      'FCDA-approved layout with verifiable AGIS survey coordinates',
+      'Verified FCDA Certificate of Occupancy (C of O) & AGIS survey coordinates',
       'Asphalted internal boulevards, concrete drainage & solar lighting',
-      'Flexible 30% initial deposit with 6–12 month spread available',
+      'Flexible initial deposit with extended 12, 18 & 24-month spread plans',
       'Backed by Atasun Group corporate title perfection guarantee',
     ],
   },
@@ -177,20 +179,20 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     district: 'Apo Gude',
     priceNgn: 9800000,
     sizeSqm: 350,
-    titleType: 'FCDA Statutory R of O',
-    registryRef: 'AGIS/APO/VV-350-2026',
+    titleType: 'Certificate of Occupancy (C of O)',
+    registryRef: 'FCDA/COFO/APO/VV-350-2026',
     sellerName: 'Atasun Group',
     estateId: 'estate-velvet-villa',
     availabilityLabel: 'Available Now',
     paymentPlanAvailable: true,
     image: velvetSemiDetImg,
     summary:
-      'Approved 350 sqm plot at Velvet Villa Apo Gude earmarked for a contemporary 4-bedroom semi-detached duplex with dedicated 3-car forecourt and green setback.',
+      'Approved 350 sqm plot at Velvet Villa Apo Gude with perfected Certificate of Occupancy (C of O), earmarked for a contemporary 4-bedroom semi-detached duplex with dedicated 3-car forecourt and green setback.',
     highlights: [
       'Official Atasun Group approved price — zero hidden agency markup',
-      '30% deposit (₦2,940,000) locks your exact cadastral plot number',
+      'Flexible initial deposit with extended 12, 18 & 24-month spread options',
       'Direct access to estate shopping plaza, crèche & sports courts',
-      'Verifiable legal documentation inside ShieldNet Document Vault',
+      'Verifiable C of O documentation inside ShieldNet Document Vault',
     ],
   },
   {
@@ -202,19 +204,19 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     district: 'Apo Gude',
     priceNgn: 7000000,
     sizeSqm: 250,
-    titleType: 'FCDA Statutory R of O',
-    registryRef: 'AGIS/APO/VV-250-2026',
+    titleType: 'Certificate of Occupancy (C of O)',
+    registryRef: 'FCDA/COFO/APO/VV-250-2026',
     sellerName: 'Atasun Group',
     estateId: 'estate-velvet-villa',
     availabilityLabel: 'Entry Investment',
     paymentPlanAvailable: true,
     image: velvetTerraceImg,
     summary:
-      'Accessible entry into Apo Gude’s premier gated community. 250 sqm building plot approved for a 3-bedroom modern terrace duplex with full estate infrastructure.',
+      'Accessible entry into Apo Gude’s premier gated community backed by a verified Certificate of Occupancy (C of O). 250 sqm building plot approved for a 3-bedroom modern terrace duplex with full estate infrastructure.',
     highlights: [
-      'Start with ₦2,100,000 deposit and spread balance over 12 months',
+      'Start with ₦2,100,000 deposit and spread balance over 12, 18, or 24 months',
       'High-demand rental and resale tier for young Abuja families',
-      'Full FCDA cadastral compliance & perimeter security wall complete',
+      'Verified FCDA C of O & perimeter security wall complete',
       'Instant digital Property Passport generated upon payment verification',
     ],
   },
@@ -306,7 +308,12 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
   onSelectEstate,
   onNavigate,
 }) => {
-  const { submitMarketplaceEnquiry, scheduleViewingAppointment, showToast } = usePlatform();
+  const {
+    submitMarketplaceEnquiry,
+    scheduleViewingAppointment,
+    showToast,
+    adminMediaListings,
+  } = usePlatform();
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -326,7 +333,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
   // Selected Property Detail & Buy/Inspect Modal State
   const [activeListing, setActiveListing] = useState<VerifiedMarketListing | null>(null);
   const [detailTab, setDetailTab] = useState<'RESERVE' | 'INSPECT'>('RESERVE');
-  const [paymentPlanMonths, setPaymentPlanMonths] = useState<0 | 6 | 12>(0);
+  const [paymentPlanMonths, setPaymentPlanMonths] = useState<0 | 6 | 12 | 18 | 24>(0);
   const [buyerName, setBuyerName] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
@@ -350,12 +357,52 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
 
   // Image error fallback tracking
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [modalGalleryIdx, setModalGalleryIdx] = useState<number>(0);
+
+  const allMarketListings = useMemo(() => {
+    const adminMarketItems: VerifiedMarketListing[] = adminMediaListings
+      .filter((item) => item.isPublished && item.placementLocations.includes('PROPERTY_MARKET'))
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        category:
+          item.category === 'ESTATE_SHOWCASE' ? 'HOUSE' : item.category,
+        categoryLabel:
+          item.category === 'LAND'
+            ? 'Verified Land'
+            : item.category === 'COMMERCIAL'
+            ? 'Commercial & Investment'
+            : item.category === 'ESTATE_SHOWCASE'
+            ? 'Featured Showcase'
+            : 'Finished House',
+        city: item.city,
+        district: item.district,
+        priceNgn: item.priceNgn,
+        sizeSqm: item.sizeSqm || 350,
+        bedrooms: item.bedrooms,
+        bathrooms: item.bathrooms,
+        parkingBays: item.parkingBays,
+        titleType: item.titleType,
+        registryRef: `SHN-ADM-${item.id.slice(-6).toUpperCase()}`,
+        sellerName: item.sellerName,
+        estateId: item.linkedEstateId,
+        availabilityLabel: item.availabilityLabel,
+        paymentPlanAvailable: true,
+        featured: true,
+        image: item.images[0]?.src || heroMarketVillasImg,
+        extraImages: item.images.map((im) => im.src),
+        videos: item.videos.map((v) => ({ id: v.id, name: v.name, src: v.src })),
+        summary: item.description,
+        highlights: item.highlights,
+      }));
+    return [...adminMarketItems, ...VERIFIED_MARKET_LISTINGS];
+  }, [adminMediaListings]);
 
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = VERIFIED_MARKET_LISTINGS.filter((item) => {
+    const list = allMarketListings.filter((item) => {
       if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
-      if (cityFilter !== 'ALL' && item.city !== cityFilter) return false;
+      if (cityFilter !== 'ALL' && item.city.toLowerCase() !== cityFilter.toLowerCase()) return false;
       if (budgetFilter === 'UNDER_15M' && item.priceNgn >= 15000000) return false;
       if (budgetFilter === '15M_60M' && (item.priceNgn < 15000000 || item.priceNgn > 60000000)) {
         return false;
@@ -372,11 +419,11 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
     if (sortBy === 'PRICE_DESC') return [...list].sort((a, b) => b.priceNgn - a.priceNgn);
     if (sortBy === 'SIZE_DESC') return [...list].sort((a, b) => b.sizeSqm - a.sizeSqm);
     return list;
-  }, [searchQuery, activeCategory, cityFilter, budgetFilter, sortBy]);
+  }, [allMarketListings, searchQuery, activeCategory, cityFilter, budgetFilter, sortBy]);
 
   const shortlistedItems = useMemo(
-    () => VERIFIED_MARKET_LISTINGS.filter((item) => shortlistIds.includes(item.id)),
-    [shortlistIds]
+    () => allMarketListings.filter((item) => shortlistIds.includes(item.id)),
+    [allMarketListings, shortlistIds]
   );
 
   const shortlistTotalValue = useMemo(
@@ -399,6 +446,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
 
   const openListingModal = (listing: VerifiedMarketListing, initialTab: 'RESERVE' | 'INSPECT' = 'RESERVE') => {
     setActiveListing(listing);
+    setModalGalleryIdx(0);
     setDetailTab(initialTab);
     setPaymentPlanMonths(0);
     setOrderConfirmation(null);
@@ -628,7 +676,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">5% Off</div>
-              <div className="text-xs text-slate-300 mt-0.5">Outright Settlement · Up to 12-Month Plans</div>
+              <div className="text-xs text-slate-300 mt-0.5">Outright Settlement · Extended 18–24 Month Plans</div>
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">Zero Omo-Onile</div>
@@ -952,12 +1000,52 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
                 <div className="lg:col-span-7 space-y-5">
                   <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-900">
                     <img
-                      src={activeListing.image}
+                      src={
+                        activeListing.extraImages && activeListing.extraImages[modalGalleryIdx]
+                          ? activeListing.extraImages[modalGalleryIdx]
+                          : activeListing.image
+                      }
                       alt={activeListing.title}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
                   </div>
+
+                  {activeListing.extraImages && activeListing.extraImages.length > 1 && (
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {activeListing.extraImages.map((src, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setModalGalleryIdx(idx)}
+                          className={`w-16 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
+                            modalGalleryIdx === idx ? 'border-sky-500' : 'border-transparent opacity-70'
+                          }`}
+                        >
+                          <img src={src} alt={`${activeListing.title} ${idx + 1}`} className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeListing.videos && activeListing.videos.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-xs font-bold text-slate-900">
+                        Uploaded Property Walkthrough Video
+                      </div>
+                      {activeListing.videos.map((vid) => (
+                        <video
+                          key={vid.id}
+                          src={vid.src}
+                          poster={activeListing.image}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full max-h-64 rounded-xl bg-black object-contain border border-slate-200"
+                        />
+                      ))}
+                    </div>
+                  )}
 
                   {/* Clean Spec Strip */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-slate-200 text-xs">
@@ -1072,13 +1160,15 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
                               <Calculator className="w-3.5 h-3.5 text-sky-600" />
                               <span>Payment Plan Option</span>
                             </div>
-                            <div className="grid grid-cols-3 gap-1.5">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                               {(
                                 [
                                   { m: 0, label: 'Outright (-5%)' },
                                   { m: 6, label: '6 Months' },
                                   { m: 12, label: '12 Months' },
-                                ] as { m: 0 | 6 | 12; label: string }[]
+                                  { m: 18, label: '18 Months' },
+                                  { m: 24, label: '24 Months' },
+                                ] as { m: 0 | 6 | 12 | 18 | 24; label: string }[]
                               ).map((opt) => (
                                 <button
                                   key={opt.m}

@@ -35,6 +35,7 @@ import {
   Menu,
   Maximize2,
   Minimize2,
+  Upload,
 } from 'lucide-react';
 
 import { SuperAdminDashboard } from './SuperAdminDashboard';
@@ -51,6 +52,7 @@ import { BuyerPortal } from './BuyerPortal';
 import { EstateManagerDashboard } from './EstateManagerDashboard';
 import { AIAgentFleetHub } from './AIAgentFleetHub';
 import { PlatformAdminLivePanel } from './PlatformAdminLivePanel';
+import { AdminMediaPublisher } from './AdminMediaPublisher';
 
 interface WorkspaceLayoutProps {
   workspaceKind: WorkspaceRoleKey;
@@ -98,7 +100,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [presentationMode, setPresentationMode] = useState(false);
-  const [adminView, setAdminView] = useState<'CONSOLE' | 'AI_FLEET'>('CONSOLE');
+  const [adminView, setAdminView] = useState<'CONSOLE' | 'MEDIA_PUBLISHER' | 'AI_FLEET'>('CONSOLE');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [leadNotifCounts, setLeadNotifCounts] = useState({
@@ -474,6 +476,17 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
               <span>All Registered Developers & Governance</span>
             </button>
             <button
+              onClick={() => setAdminView('MEDIA_PUBLISHER')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                adminView === 'MEDIA_PUBLISHER'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Property &amp; Media</span>
+            </button>
+            <button
               onClick={() => setAdminView('AI_FLEET')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
                 adminView === 'AI_FLEET'
@@ -745,6 +758,8 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
                       <PlatformAdminLivePanel />
                       <SuperAdminDashboard />
                     </>
+                  ) : adminView === 'MEDIA_PUBLISHER' ? (
+                    <AdminMediaPublisher />
                   ) : (
                     <AIAgentFleetHub />
                   )}

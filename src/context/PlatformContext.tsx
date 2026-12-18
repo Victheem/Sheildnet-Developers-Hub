@@ -16,7 +16,14 @@ import {
   AIAgentDefinition,
   InfrastructureStatus,
   LeadStage,
+  AdminMediaListing,
 } from '../types';
+import {
+  loadStoredMediaListingsSync,
+  persistMediaListingsSync,
+  hydrateListingVideos,
+  deleteVideoBlob,
+} from '../utils/adminMediaStore';
 import {
   INITIAL_DEVELOPERS,
   INITIAL_ESTATES,
@@ -80,6 +87,7 @@ interface PlatformContextType {
   commercialContracts: CommercialContractRecord[];
   auditLogs: AuditLogItem[];
   aiAgents: AIAgentDefinition[];
+  adminMediaListings: AdminMediaListing[];
 
   // Token Tracking & Guardrails
   totalTokensConsumed: number;
@@ -163,6 +171,12 @@ interface PlatformContextType {
 
   // 8. AI Agent Execution
   executeAIAgent: (agentType: string, prompt: string, systemContext?: string) => Promise<any>;
+
+  // 9. Admin Media & Property Publisher
+  addAdminMediaListing: (listing: Omit<AdminMediaListing, 'id' | 'createdAt'>) => AdminMediaListing;
+  updateAdminMediaListing: (id: string, patch: Partial<AdminMediaListing>) => void;
+  deleteAdminMediaListing: (id: string) => void;
+  toggleAdminMediaListingStatus: (id: string) => void;
 
   // Toasts
   toasts: ToastNotification[];
@@ -298,6 +312,23 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [commercialContracts, setCommercialContracts] = useState<CommercialContractRecord[]>(INITIAL_COMMERCIAL_CONTRACTS);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(INITIAL_AUDIT_LOGS);
   const [aiAgents, setAiAgents] = useState<AIAgentDefinition[]>(AI_AGENT_FLEET);
+  const [adminMediaListings, setAdminMediaListings] = useState<AdminMediaListing[]>(() =>
+    loadStoredMediaListingsSync()
+  );
+
+  // Hydrate any locally uploaded video blobs from IndexedDB on initial mount
+  useEffect(() => {
+    let active = true;
+    const stored = loadStoredMediaListingsSync();
+    if (stored.length > 0) {
+      hydrateListingVideos(stored).then((hydrated) => {
+        if (active) setAdminMediaListings(hydrated);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // AI & Governance Telemetry
   const [totalTokensConsumed, setTotalTokensConsumed] = useState<number>(3420);
@@ -1219,6 +1250,70 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  // Workflow 9: Admin Media & Property Publisher
+  const addAdminMediaListing = (
+    listingData: Omit<AdminMediaListing, 'id' | 'createdAt'>
+  ): AdminMediaListing => {
+    const newItem: AdminMediaListing = {
+      ...listingData,
+      id: `media-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    setAdminMediaListings((prev) => {
+      const next = [newItem, ...prev];
+      persistMediaListingsSync(next);
+      return next;
+    });
+    logAudit(
+      'Platform Admin',
+      'SUPER_ADMIN',
+      'ADMIN_MEDIA_PUBLISHED',
+      'MEDIA_LISTING',
+      newItem.id,
+      `Published "${newItem.title}" (₦${newItem.priceNgn.toLocaleString()}) to ${newItem.placementLocations.join(', ')}`
+    );
+    showToast(
+      'success',
+      newItem.isPublished ? 'Published to Selected Locations' : 'Saved as Draft',
+      `"${newItem.title}" is now ${newItem.isPublished ? 'live on selected sections' : 'saved in drafts'}.`
+    );
+    return newItem;
+  };
+
+  const updateAdminMediaListing = (id: string, patch: Partial<AdminMediaListing>) => {
+    setAdminMediaListings((prev) => {
+      const next = prev.map((item) => (item.id === id ? { ...item, ...patch } : item));
+      persistMediaListingsSync(next);
+      return next;
+    });
+    showToast('success', 'Listing Updated', 'Changes and placement locations have been updated.');
+  };
+
+  const deleteAdminMediaListing = (id: string) => {
+    setAdminMediaListings((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target) {
+        target.videos.forEach((v) => {
+          if (v.blobKey) deleteVideoBlob(v.blobKey);
+        });
+      }
+      const next = prev.filter((item) => item.id !== id);
+      persistMediaListingsSync(next);
+      return next;
+    });
+    showToast('info', 'Listing Removed', 'The uploaded media listing has been deleted.');
+  };
+
+  const toggleAdminMediaListingStatus = (id: string) => {
+    setAdminMediaListings((prev) => {
+      const next = prev.map((item) =>
+        item.id === id ? { ...item, isPublished: !item.isPublished } : item
+      );
+      persistMediaListingsSync(next);
+      return next;
+    });
+  };
+
   return (
     <PlatformContext.Provider
       value={{
@@ -1255,6 +1350,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         commercialContracts,
         auditLogs,
         aiAgents,
+        adminMediaListings,
 
         totalTokensConsumed,
         totalAiCostNgn,
@@ -1287,6 +1383,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateMaintenanceStatus,
 
         executeAIAgent,
+
+        addAdminMediaListing,
+        updateAdminMediaListing,
+        deleteAdminMediaListing,
+        toggleAdminMediaListingStatus,
 
         toasts,
         removeToast,

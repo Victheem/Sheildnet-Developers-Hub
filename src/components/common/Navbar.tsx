@@ -21,7 +21,7 @@ interface NavbarProps {
   onNavigate: (path: string) => void;
 }
 
-export const PLATFORM_LOGO_SRC = '/assets/aistudio/shieldnethub_logo_05f3e4df.jpg';
+export const PLATFORM_LOGO_SRC = '/assets/aistudio/WhatsApp_Image_2026-12-17_at_6.03.53_PM_f7d509ad.jpeg';
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const { authenticated, user, workspaces, logout } = useAuth();
