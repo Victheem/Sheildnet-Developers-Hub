@@ -1,5 +1,5 @@
+import 'dotenv/config';
 import express from 'express';
-import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { isDatabaseConfigured } from '../db/index.ts';
 import {
@@ -9,8 +9,6 @@ import {
   ensureAuthSeeded,
 } from './authRoutes.ts';
 import { createFacebookSyncRouter } from './facebookRoutes.ts';
-
-dotenv.config();
 
 const app = express();
 app.use(express.json());

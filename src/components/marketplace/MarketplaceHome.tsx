@@ -824,6 +824,12 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
             >
               Contact
             </button>
+            <button
+              onClick={() => navigateTo('/login?next=/platform-admin')}
+              className="text-slate-500 hover:text-sky-400 transition-colors cursor-pointer"
+            >
+              Admin Portal
+            </button>
           </div>
         </div>
       </footer>

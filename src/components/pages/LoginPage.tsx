@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useAuth, WorkspaceRoleKey } from '../../context/AuthContext';
 import { usePlatform } from '../../context/PlatformContext';
@@ -158,6 +158,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const autoSwitchedBootstrapRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      !autoSwitchedBootstrapRef.current &&
+      adminBootstrap.needsClaim &&
+      nextPath?.startsWith('/platform-admin')
+    ) {
+      autoSwitchedBootstrapRef.current = true;
+      setMode('BOOTSTRAP_ADMIN');
+    } else if (mode === 'BOOTSTRAP_ADMIN' && !adminBootstrap.needsClaim) {
+      setMode('SIGN_IN');
+    }
+  }, [adminBootstrap.needsClaim, nextPath, mode]);
 
   const handleWorkspaceCardClick = (card: (typeof WORKSPACE_GATEWAY_CARDS)[number]) => {
     setErrorMsg(null);

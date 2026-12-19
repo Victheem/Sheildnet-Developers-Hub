@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import express from 'express';
 import type { Router, Request, Response, NextFunction } from 'express';
 import { eq, and, desc, gt, or, ilike, sql } from 'drizzle-orm';
-import { db, isDatabaseConfigured } from '../db/index.ts';
+import { db, getDb, isDatabaseConfigured } from '../db/index.ts';
 import {
   users,
   userRoles,
@@ -403,7 +403,8 @@ async function loadUserAuthContext(
 let seedPromise: Promise<void> | null = null;
 
 export async function ensureAuthSeeded(): Promise<void> {
-  if (!isDatabaseConfigured() || !db) return;
+  const database = getDb();
+  if (!isDatabaseConfigured() || !database) return;
   if (seedPromise) return seedPromise;
 
   seedPromise = (async () => {
@@ -736,63 +737,101 @@ export async function ensureAuthSeeded(): Promise<void> {
         }
       }
 
-      // 3. Provision ShieldNet Platform Admin (uses env overrides if configured, otherwise demo default credentials)
+      // 3. Provision ShieldNet Platform Admin strictly via env override if configured.
+      // When SHIELDNET_ADMIN_PASSWORD is unset, NEVER seed a hardcoded default password;
+      // remove any leftover DEMO_DEFAULT_SEED placeholder so the one-time first-run claim
+      // form on /login?next=/platform-admin is available to set a private password securely.
       const adminEmail = normalizeEmail(
         process.env.SHIELDNET_ADMIN_EMAIL || 'admin@shieldnethub.com.ng'
       );
-      const adminPass =
+      const envAdminPass =
         process.env.SHIELDNET_ADMIN_PASSWORD && process.env.SHIELDNET_ADMIN_PASSWORD.trim().length >= 8
           ? process.env.SHIELDNET_ADMIN_PASSWORD.trim()
-          : 'ShieldAdmin!2026';
+          : null;
 
-      const existingAdmin = await db
-        .select()
-        .from(users)
-        .where(ilike(users.email, adminEmail))
-        .limit(1);
+      if (envAdminPass) {
+        const existingAdmin = await database
+          .select()
+          .from(users)
+          .where(ilike(users.email, adminEmail))
+          .limit(1);
 
-      let adminId: string;
-      if (existingAdmin.length === 0) {
-        const [inserted] = await db
-          .insert(users)
+        let adminId: string;
+        if (existingAdmin.length === 0) {
+          const [inserted] = await database
+            .insert(users)
+            .values({
+              uid: 'user-platform-admin-default',
+              email: adminEmail,
+              phone: '+2348000000001',
+              fullName: 'ShieldNetCore Platform Administrator',
+              passwordHash: hashPassword(envAdminPass),
+              role: 'SUPER_ADMIN',
+              emailVerified: true,
+              isPlatformAdmin: true,
+              isActive: true,
+            })
+            .returning({ id: users.id });
+          adminId = inserted.id;
+        } else {
+          adminId = existingAdmin[0].id;
+          await database
+            .update(users)
+            .set({
+              passwordHash: hashPassword(envAdminPass),
+              isPlatformAdmin: true,
+              emailVerified: true,
+              isActive: true,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, adminId));
+        }
+
+        await database
+          .insert(userRoles)
           .values({
-            uid: 'user-platform-admin-default',
-            email: adminEmail,
-            phone: '+2348000000001',
-            fullName: 'ShieldNetCore Platform Administrator',
-            passwordHash: hashPassword(adminPass),
-            role: 'SUPER_ADMIN',
-            emailVerified: true,
-            isPlatformAdmin: true,
-            isActive: true,
+            userId: adminId,
+            role: 'PLATFORM_ADMIN',
+            status: 'ACTIVE',
+            grantedBy: 'ENV_PROVISIONED',
           })
-          .returning({ id: users.id });
-        adminId = inserted.id;
-      } else {
-        adminId = existingAdmin[0].id;
-        await db
-          .update(users)
-          .set({
-            passwordHash: process.env.SHIELDNET_ADMIN_PASSWORD
-              ? hashPassword(adminPass)
-              : existingAdmin[0].passwordHash || hashPassword(adminPass),
-            isPlatformAdmin: true,
-            emailVerified: true,
-            isActive: true,
-            updatedAt: new Date(),
-          })
-          .where(eq(users.id, adminId));
-      }
+          .onConflictDoNothing({ target: [userRoles.userId, userRoles.role] });
 
-      await db
-        .insert(userRoles)
-        .values({
-          userId: adminId,
-          role: 'PLATFORM_ADMIN',
-          status: 'ACTIVE',
-          grantedBy: process.env.SHIELDNET_ADMIN_PASSWORD ? 'ENV_PROVISIONED' : 'DEMO_DEFAULT_SEED',
-        })
-        .onConflictDoNothing({ target: [userRoles.userId, userRoles.role] });
+        await database
+          .update(userRoles)
+          .set({ grantedBy: 'ENV_PROVISIONED', status: 'ACTIVE' })
+          .where(
+            and(
+              eq(userRoles.userId, adminId),
+              eq(userRoles.role, 'PLATFORM_ADMIN'),
+              eq(userRoles.grantedBy, 'DEMO_DEFAULT_SEED')
+            )
+          );
+      } else {
+        const demoAdminRoles = await database
+          .select({ userId: userRoles.userId })
+          .from(userRoles)
+          .where(
+            and(eq(userRoles.role, 'PLATFORM_ADMIN'), eq(userRoles.grantedBy, 'DEMO_DEFAULT_SEED'))
+          );
+
+        if (demoAdminRoles.length > 0) {
+          await database
+            .delete(userRoles)
+            .where(
+              and(eq(userRoles.role, 'PLATFORM_ADMIN'), eq(userRoles.grantedBy, 'DEMO_DEFAULT_SEED'))
+            );
+
+          for (const row of demoAdminRoles) {
+            await database
+              .update(users)
+              .set({ isPlatformAdmin: false, role: 'USER', updatedAt: new Date() })
+              .where(
+                and(eq(users.id, row.userId), eq(users.uid, 'user-platform-admin-default'))
+              );
+          }
+        }
+      }
 
       // 4. Seed Dr. Emeka Nwosu's verified company-assigned allocation if missing
       const [emekaUser] = await db
@@ -975,7 +1014,8 @@ export async function ensureAuthSeeded(): Promise<void> {
 export async function attachSession(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
     await ensureAuthSeeded();
-    if (!db) {
+    const database = getDb();
+    if (!database) {
       next();
       return;
     }
@@ -1050,17 +1090,24 @@ export function createAuthAndWorkspaceRouter(): Router {
 
   // Helper to check if Platform Admin still needs initial claim
   async function getAdminBootstrapState() {
-    if (!db) return { needsClaim: false, envOverrideActive: false };
+    const database = getDb();
+    if (!database) return { needsClaim: false, envOverrideActive: false };
     const envOverrideActive = !!(
       process.env.SHIELDNET_ADMIN_PASSWORD && process.env.SHIELDNET_ADMIN_PASSWORD.trim().length >= 8
     );
-    const [countRow] = await db
+    const [countRow] = await database
       .select({ count: sql<number>`count(*)::int` })
       .from(userRoles)
-      .where(and(eq(userRoles.role, 'PLATFORM_ADMIN'), eq(userRoles.status, 'ACTIVE')));
+      .where(
+        and(
+          eq(userRoles.role, 'PLATFORM_ADMIN'),
+          eq(userRoles.status, 'ACTIVE'),
+          sql`coalesce(${userRoles.grantedBy}, '') <> 'DEMO_DEFAULT_SEED'`
+        )
+      );
     const adminCount = Number(countRow?.count || 0);
     return {
-      needsClaim: adminCount === 0,
+      needsClaim: !envOverrideActive && adminCount === 0,
       envOverrideActive,
     };
   }
@@ -1068,6 +1115,7 @@ export function createAuthAndWorkspaceRouter(): Router {
   // 1. GET /api/auth/admin-bootstrap-status
   router.get('/auth/admin-bootstrap-status', async (_req, res) => {
     try {
+      await ensureAuthSeeded();
       const status = await getAdminBootstrapState();
       res.json(status);
     } catch (err: any) {
@@ -1078,8 +1126,19 @@ export function createAuthAndWorkspaceRouter(): Router {
   // 2. POST /api/auth/bootstrap-admin (One-time secure first-run claim — locks permanently once claimed)
   router.post('/auth/bootstrap-admin', async (req, res) => {
     try {
-      if (!db) {
-        return res.status(503).json({ error: 'DB_UNAVAILABLE', message: 'Database unavailable.' });
+      await ensureAuthSeeded();
+      const database = getDb();
+      if (!database) {
+        return res.status(503).json({
+          error: 'DB_UNAVAILABLE',
+          message: 'Database connection is not configured in this environment yet. Please confirm Cloud SQL is attached and re-publish the app.',
+        });
+      }
+      if (process.env.SHIELDNET_ADMIN_PASSWORD && process.env.SHIELDNET_ADMIN_PASSWORD.trim().length >= 8) {
+        return res.status(403).json({
+          error: 'ADMIN_ALREADY_CONFIGURED',
+          message: 'Platform Administration is already configured via server environment secrets.',
+        });
       }
       const { fullName, email, phone, password } = req.body || {};
       const cleanEmail = normalizeEmail(email);
@@ -1100,11 +1159,17 @@ export function createAuthAndWorkspaceRouter(): Router {
       }
 
       // Atomic check inside transaction to prevent race condition
-      const createdUserId = await db.transaction(async (tx: any) => {
+      const createdUserId = await database.transaction(async (tx: any) => {
         const [countRow] = await tx
           .select({ count: sql<number>`count(*)::int` })
           .from(userRoles)
-          .where(and(eq(userRoles.role, 'PLATFORM_ADMIN'), eq(userRoles.status, 'ACTIVE')));
+          .where(
+            and(
+              eq(userRoles.role, 'PLATFORM_ADMIN'),
+              eq(userRoles.status, 'ACTIVE'),
+              sql`coalesce(${userRoles.grantedBy}, '') <> 'DEMO_DEFAULT_SEED'`
+            )
+          );
 
         if (Number(countRow?.count || 0) > 0) {
           return null;
@@ -1260,8 +1325,13 @@ export function createAuthAndWorkspaceRouter(): Router {
   // 4. POST /api/auth/login — Unified Sign In (Email or Phone + Password)
   router.post('/auth/login', async (req, res) => {
     try {
-      if (!db) {
-        return res.status(503).json({ error: 'DB_UNAVAILABLE', message: 'Authentication service unavailable.' });
+      await ensureAuthSeeded();
+      const database = getDb();
+      if (!database) {
+        return res.status(503).json({
+          error: 'DB_UNAVAILABLE',
+          message: 'Database connection is not configured in this environment yet. Please confirm Cloud SQL is attached and re-publish the app.',
+        });
       }
 
       const { identifier, email, password, next } = req.body || {};

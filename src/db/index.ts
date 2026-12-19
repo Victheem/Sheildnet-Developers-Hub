@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import type { Pool as PgPool } from 'pg';
@@ -49,8 +50,23 @@ export const createPool = (): PgPool | null => {
   return global._postgresPool;
 };
 
-const pool = createPool();
+let pool: PgPool | null = createPool();
+export let db: ReturnType<typeof drizzle<typeof schema>> = pool
+  ? drizzle(pool, { schema })
+  : (null as any);
+
+/**
+ * Lazily ensures the database pool and Drizzle client are initialized whenever
+ * SQL_* environment variables become available at runtime.
+ */
+export const getDb = (): ReturnType<typeof drizzle<typeof schema>> | null => {
+  if (db) return db;
+  const activePool = createPool();
+  if (!activePool) return null;
+  pool = activePool;
+  db = drizzle(activePool, { schema });
+  return db;
+};
 
 export { pool };
-export const db = pool ? drizzle(pool, { schema }) : (null as any);
 export { schema };

@@ -6,6 +6,7 @@ import {
   Shield,
   ChevronDown,
   LogOut,
+  LogIn,
   LayoutGrid,
   Menu,
   X,
@@ -124,7 +125,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
             )}
             <span className="hidden xl:inline">{isDark ? 'Light' : 'Dark'}</span>
           </button>
-          {authenticated && (
+          {!authenticated ? (
+            <button
+              type="button"
+              onClick={() => handleLinkClick('/login')}
+              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-sky-600 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+          ) : (
             <div className="relative">
               <button
                 onClick={() => setProfileMenuOpen((v) => !v)}
@@ -221,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
               {item.label}
             </button>
           ))}
-          {authenticated && (
+          {authenticated ? (
             <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
               <button
                 onClick={() => handleLinkClick(getPrimaryWorkspaceRoute())}
@@ -234,6 +244,23 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 className="py-2.5 px-3 bg-rose-50 text-rose-700 text-xs font-bold rounded-xl cursor-pointer"
               >
                 Sign Out
+              </button>
+            </div>
+          ) : (
+            <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
+              <button
+                onClick={() => handleLinkClick('/login')}
+                className="flex-1 py-2.5 px-3 bg-slate-900 hover:bg-sky-600 text-white text-xs font-bold rounded-xl text-center cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In</span>
+              </button>
+              <button
+                onClick={() => handleLinkClick('/login?next=/platform-admin')}
+                className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5"
+              >
+                <Shield className="w-3.5 h-3.5 text-sky-600" />
+                <span>Admin</span>
               </button>
             </div>
           )}
