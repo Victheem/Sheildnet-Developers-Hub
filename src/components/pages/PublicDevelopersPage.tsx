@@ -40,9 +40,9 @@ export const PublicDevelopersPage: React.FC<PublicDevelopersPageProps> = ({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Header Banner */}
-      <section className="relative bg-slate-950 text-white py-16 sm:py-20 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden">
+      <section className="relative bg-slate-950 text-white py-16 sm:py-20 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 overflow-hidden w-full">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(2,132,199,0.22),transparent_55%)]" />
-        <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="relative z-10 w-full">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
             <ShieldCheck className="w-4 h-4" />
             <span>Verified Partner Directory</span>
@@ -79,7 +79,7 @@ export const PublicDevelopersPage: React.FC<PublicDevelopersPageProps> = ({
       </section>
 
       {/* Verified Developers Directory Grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 py-14">
+      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-14">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900">

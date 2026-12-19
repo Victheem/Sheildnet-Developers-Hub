@@ -85,8 +85,8 @@ export const HowItWorksPage: React.FC = () => {
       className="min-h-screen bg-slate-50 text-slate-900 pb-24"
     >
       {/* Header */}
-      <div className="bg-slate-900 text-white py-14 px-4 sm:px-8 border-b border-slate-800">
-        <div className="max-w-5xl mx-auto text-center">
+      <div className="bg-slate-900 text-white py-14 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-b border-slate-800 w-full">
+        <div className="w-full text-center max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2 bg-sky-950/60 px-3 py-1 rounded-full border border-sky-800">
             <Compass className="w-3.5 h-3.5" />
             <span>The 9 Essential Connected MVP Workflows</span>
@@ -104,8 +104,12 @@ export const HowItWorksPage: React.FC = () => {
         {/* Step by Step Timeline */}
         <div className="space-y-6">
           {workflows.map((wf, idx) => (
-            <div
+            <motion.div
               key={wf.step}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.4, delay: (idx % 3) * 0.05, ease: [0.16, 1, 0.3, 1] }}
               className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start gap-5">
@@ -121,7 +125,7 @@ export const HowItWorksPage: React.FC = () => {
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 font-display">
                     {wf.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed max-w-3xl">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed max-w-4xl">
                     {wf.desc}
                   </p>
                 </div>
@@ -130,12 +134,18 @@ export const HowItWorksPage: React.FC = () => {
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                 <span>Verified in Engine</span>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Bottom Interactive Navigation Banner */}
-        <div className="mt-12 bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45 }}
+          className="mt-12 bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6"
+        >
           <div>
             <h4 className="text-lg font-bold text-slate-900 font-display">Explore Verified Estates & Plot Maps</h4>
             <p className="text-xs text-slate-500 mt-1">
@@ -158,7 +168,7 @@ export const HowItWorksPage: React.FC = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );

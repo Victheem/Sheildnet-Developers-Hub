@@ -77,7 +77,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
 }) => {
   const {
     user,
-    isDemoPinSession,
     workspaces,
     memberships,
     pendingApplications,
@@ -99,7 +98,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   const [developerSubDesk, setDeveloperSubDesk] = useState<DeveloperSubDesk>('HQ');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [presentationMode, setPresentationMode] = useState(false);
   const [adminView, setAdminView] = useState<'CONSOLE' | 'MEDIA_PUBLISHER' | 'AI_FLEET'>('CONSOLE');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -167,12 +165,8 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     }
   }, [workspaceKind, memberships, activeDeveloperId]);
 
-  // Backend endpoint verification on workspace mount / tenant switch (Phase 6)
+  // Backend endpoint verification on workspace mount / tenant switch
   useEffect(() => {
-    if (isDemoPinSession) {
-      setBackendStatusError(null);
-      return;
-    }
     let cancelled = false;
     const verifyBackendAccess = async () => {
       setBackendStatusError(null);
@@ -214,7 +208,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [workspaceKind, activeDeveloperId, isDemoPinSession]);
+  }, [workspaceKind, activeDeveloperId]);
 
   const handleWorkspaceSwitch = async (targetKey: WorkspaceRoleKey, route: string) => {
     await selectWorkspace(targetKey);
@@ -440,7 +434,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
       </div>
 
       {/* Live Visitor & AI Lead Follow-Up Banner Strip (Developer, Agent, ShieldNet Admin) */}
-      {canViewLeadNotifications && !presentationMode && (
+      {canViewLeadNotifications && (
         <div className="bg-sky-50 border-b border-sky-200 px-4 sm:px-8 lg:px-12 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-3 text-slate-800">
             <span className="inline-flex items-center gap-1.5 font-bold text-amber-800 bg-amber-100/80 border border-amber-200 px-2.5 py-0.5 rounded-md">
@@ -484,7 +478,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Upload Property &amp; Media</span>
+              <span>Listings, Media &amp; Monetization</span>
             </button>
             <button
               onClick={() => setAdminView('AI_FLEET')}
@@ -638,35 +632,11 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
               </div>
             </div>
 
-            {/* Bottom Sidebar Presentation Mode & Tenant Badge */}
+            {/* Bottom Sidebar Tenant Badge */}
             <div className="p-3 border-t border-slate-800 space-y-2">
-              <button
-                type="button"
-                onClick={() => setPresentationMode((p) => !p)}
-                title="Toggle Presentation Focus Mode"
-                className={`w-full flex items-center ${
-                  sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-3'
-                } py-2 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
-                  presentationMode
-                    ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  {presentationMode ? (
-                    <Minimize2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  )}
-                  {!sidebarCollapsed && (
-                    <span>{presentationMode ? 'Exit Present Mode' : 'Presentation Mode'}</span>
-                  )}
-                </span>
-              </button>
-
               {!sidebarCollapsed && (
                 <div className="px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-[10px] text-slate-400">
-                  <div className="font-bold text-emerald-400">Isolated Tenant Active</div>
+                  <div className="font-bold text-emerald-400">Live Tenant Active</div>
                   <div className="truncate mt-0.5 text-slate-300">
                     {activeDevObj?.name || activeDeveloperId}
                   </div>

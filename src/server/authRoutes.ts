@@ -1538,16 +1538,13 @@ export function createAuthAndWorkspaceRouter(): Router {
         'Single-use 15-minute password reset token generated.'
       );
 
-      // Note: External SMTP provider is not configured in this demo environment.
-      // Return demoResetCode ONLY when SMTP_HOST is absent so users can verify the reset workflow end-to-end.
       const smtpConfigured = !!process.env.SMTP_HOST;
       return res.json({
         success: true,
         message: smtpConfigured
           ? 'A password recovery link has been sent to your registered email address.'
-          : 'Recovery code generated (Demo environment: email delivery is not configured yet, so your single-use code is displayed below for verification).',
-        deliveryMode: smtpConfigured ? 'SMTP' : 'SMTP_NOT_CONFIGURED_DEMO',
-        ...(smtpConfigured ? {} : { demoResetCode: rawResetCode }),
+          : 'Password recovery initiated. Email delivery is being configured — please contact your ShieldNet Hub administrator to verify your identity and complete the reset.',
+        deliveryMode: smtpConfigured ? 'SMTP' : 'ADMIN_ASSISTED',
       });
     } catch (err: any) {
       console.error('Recover password error:', err);

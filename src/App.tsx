@@ -4,6 +4,7 @@ import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar, PLATFORM_LOGO_DARK_SRC } from './components/common/Navbar';
 import { ToastContainer } from './components/common/ToastContainer';
+import { PlatformGuideTooltip } from './components/common/PlatformGuideTooltip';
 import { MarketplaceHome } from './components/marketplace/MarketplaceHome';
 import { EstateDetailPage } from './components/marketplace/EstateDetailPage';
 import { DeveloperOnboardingModal } from './components/marketplace/DeveloperOnboardingModal';
@@ -82,17 +83,32 @@ const LogoRevealCard: React.FC<{ label: string; repeatReveal?: boolean }> = ({
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative overflow-hidden drop-shadow-[0_0_32px_rgba(14,165,233,0.35)]"
     >
-      {/* Left-to-Right Clip-Path Logo Reveal */}
+      {/* Left-to-Right Clip-Path Logo Reveal + Specular Flash Sweep */}
       <motion.div
         initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0.25, scale: 1.07 }}
         animate={{ clipPath: 'inset(0 0% 0 0)', opacity: 1, scale: 1 }}
         transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        className="relative"
+        className="relative overflow-hidden"
       >
         <img
           src={PLATFORM_LOGO_DARK_SRC}
           alt="ShieldNet Hub Loading"
           className="h-20 sm:h-24 w-auto object-contain select-none"
+        />
+
+        {/* Diagonal Bright Flash Sweep Passing Over the Logo */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ x: '-140%', opacity: 0 }}
+          animate={{ x: '260%', opacity: [0, 1, 1, 0] }}
+          transition={{
+            duration: 1.15,
+            delay: 0.35,
+            repeat: Infinity,
+            repeatDelay: 0.65,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="pointer-events-none absolute -inset-y-3 left-0 w-1/2 -skew-x-[22deg] bg-gradient-to-r from-transparent via-white/90 to-transparent mix-blend-screen"
         />
       </motion.div>
     </motion.div>
@@ -223,18 +239,88 @@ const MainAppContent: React.FC = () => {
 
   // Legacy route redirects (preserve bookmark compatibility safely via unified /login)
   useEffect(() => {
+    if (pathname === '/admin') {
+      navigate('/login?next=/platform-admin', { replace: true });
+      return;
+    }
     if (
       pathname === '/developer-login' ||
       pathname === '/developers-portal' ||
       pathname === '/developer-portal' ||
       pathname === '/portal' ||
       pathname === '/workspace' ||
-      pathname === '/workspaces' ||
-      pathname === '/admin'
+      pathname === '/workspaces'
     ) {
       navigate('/login', { replace: true });
     }
   }, [pathname, navigate]);
+
+  // Dynamic per-route SEO title, meta description, and canonical URL
+  useEffect(() => {
+    const selectedEstate = selectedMarketplaceEstateId
+      ? estates.find((e) => e.id === selectedMarketplaceEstateId)
+      : null;
+
+    let title = 'ShieldNet Hub – Verified Abuja Estates & Land Marketplace';
+    let description =
+      'Buy verified land and estates in Abuja including Velvet Villa Apo Gude (C of O) and Love Gate Estate Dei-Dei (FCDA R of O). Explore 3D layouts and flexible plans.';
+
+    if (selectedEstate) {
+      title = `${selectedEstate.name} – ${selectedEstate.locationCity} | ShieldNet Hub`;
+      description = `Explore ${selectedEstate.name} in ${selectedEstate.locationCity}. Inspect plots, 3D site layout, pricing, prototypes, and flexible payment options on ShieldNet Hub.`;
+    } else if (pathname === '/estates') {
+      title = 'Verified Abuja Estates – Velvet Villa & Love Gate | ShieldNet Hub';
+      description =
+        'Compare verified Abuja residential estates with C of O and FCDA R of O titles. Inspect Velvet Villa Apo Gude and Love Gate Estate Dei-Dei.';
+    } else if (pathname === '/market' || pathname === '/marketplace') {
+      title = 'Verified Property Marketplace Abuja | ShieldNet Hub';
+      description =
+        'Browse ShieldNet-verified land, duplexes, bungalows, and terraces in Abuja. Transparent pricing, title checks, and direct plot booking.';
+    } else if (pathname === '/properties') {
+      title = 'Available Plots & Inventory Abuja | ShieldNet Hub';
+      description =
+        'Search live plot availability across Velvet Villa Apo Gude and Love Gate Estate Dei-Dei with sqm sizing, prototype specs, and pricing.';
+    } else if (pathname === '/how-it-works') {
+      title = 'How ShieldNet Hub Works – Verified Buying & Escrow';
+      description =
+        'Learn how ShieldNet Hub verifies estate titles, manages plot allocations, and supports developers, buyers, and estate residents.';
+    } else if (pathname === '/about') {
+      title = 'About ShieldNet Hub – Trusted Real Estate Ecosystem';
+      description =
+        'ShieldNet Hub brings verified land commerce, interactive 3D site layouts, and modern estate management to Abuja real estate.';
+    } else if (pathname === '/contact') {
+      title = 'Contact ShieldNet Hub – Sales & Partnerships';
+      description =
+        'Connect with ShieldNet Hub for estate verification, featured listing sponsorships, developer onboarding, or buyer enquiries.';
+    } else if (pathname === '/platform-admin') {
+      title = 'ShieldNet Hub Admin Studio';
+      description = 'Manage live listings, media uploads, pricing, and monetization placements.';
+    }
+
+    document.title = title;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', description);
+    }
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute('content', title);
+    }
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) {
+      ogDesc.setAttribute('content', description);
+    }
+
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalUrl);
+  }, [pathname, selectedMarketplaceEstateId, estates]);
 
   // Protected route unauthenticated redirect → /login?next=<requestedPath>
   const isProtectedWorkspaceRoute = pathname in PROTECTED_WORKSPACE_MAP;
@@ -392,7 +478,12 @@ const MainAppContent: React.FC = () => {
       case '/how-it-works':
         return <HowItWorksPage />;
       case '/about':
-        return <AboutUsPage onOpenDeveloperModal={() => navigate('/register?tab=developer')} />;
+        return (
+          <AboutUsPage
+            onOpenDeveloperModal={() => navigate('/register?tab=developer')}
+            onNavigate={navigate}
+          />
+        );
       case '/contact':
         return <ContactPage />;
       case '/login':
@@ -468,6 +559,11 @@ const MainAppContent: React.FC = () => {
         isOpen={developerModalOpen}
         onClose={() => setDeveloperModalOpen(false)}
       />
+
+      {/* Dismissible How-To Guide Tooltip (reappears automatically on page refresh) */}
+      {!isProtectedWorkspaceRoute && (
+        <PlatformGuideTooltip onNavigate={navigate} />
+      )}
 
       {/* Reactive Feedback Toasts */}
       <ToastContainer />

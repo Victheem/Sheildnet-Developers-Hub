@@ -8,6 +8,7 @@ import {
   requireAuth,
   ensureAuthSeeded,
 } from './authRoutes.ts';
+import { createFacebookSyncRouter } from './facebookRoutes.ts';
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ if (apiKey) {
 
 // Mount Unified Authentication, Session & Multi-Tenant Workspace APIs
 app.use('/api', createAuthAndWorkspaceRouter());
+app.use('/api', createFacebookSyncRouter());
 
 // Health check endpoint
 app.get('/api/health', async (_req, res) => {

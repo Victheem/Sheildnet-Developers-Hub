@@ -39,8 +39,8 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Banner */}
-      <section className="bg-slate-950 text-white py-16 px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="max-w-6xl mx-auto">
+      <section className="bg-slate-950 text-white py-16 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
+        <div className="w-full">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">
             <ShieldCheck className="w-4 h-4" />
             <span>ShieldNetCore Technologies · Client & Partner Desk</span>
@@ -48,18 +48,19 @@ export const ContactPage: React.FC = () => {
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
             Contact ShieldNet Hub
           </h1>
-          <p className="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+          <p className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
             Reach our Abuja and Lagos property advisory teams for estate inspections, title verification support, buyer onboarding, or enterprise developer partnerships.
           </p>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Office & Support Info */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.4 }}
           className="lg:col-span-5 space-y-5"
         >
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
@@ -123,9 +124,10 @@ export const ContactPage: React.FC = () => {
 
         {/* Direct Enquiry Form */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.08 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.4, delay: 0.08 }}
           className="lg:col-span-7"
         >
           <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">

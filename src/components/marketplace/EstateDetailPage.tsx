@@ -6,6 +6,7 @@ import { getPlotPrototype, VELVET_VILLA_ASSETS, LOVE_GATE_ASSETS } from '../../u
 import { PropertyDocumentsModal } from './PropertyDocumentsModal';
 import { PlotDetailPage } from './PlotDetailPage';
 import { VelvetVilla3DLayout } from './VelvetVilla3DLayout';
+import { LoveGate3DLayout } from './LoveGate3DLayout';
 import { AdminMediaShowcase } from './AdminMediaShowcase';
 import {
   MapPin,
@@ -515,7 +516,8 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                 : isLoveGate
                 ? [
                     { id: 'lovegate-official-prototype', label: 'Building Prototypes' },
-                    { id: 'lovegate-site-layout', label: 'Site Layout' },
+                    { id: 'lovegate-3d-land-layout', label: '3D Site Layout' },
+                    { id: 'lovegate-site-layout', label: 'Survey Map' },
                   ]
                 : []),
               { id: 'cadastral-board', label: 'Cadastral Map' },
@@ -836,6 +838,17 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                 </button>
               ))}
             </div>
+
+            {/* Interactive 3D Site Layout Explorer for Love Gate Estate */}
+            <LoveGate3DLayout
+              estate={estate}
+              estatePlots={estatePlots}
+              onInspectPlot={openFullPlotDetails}
+              onOpenOriginalMap={() => {
+                setLoveGateLayoutOpen(true);
+                setLightboxZoom(1);
+              }}
+            />
 
             {/* Official Proposed Site Layout for Gallant Grace Love Gate Estate */}
             <div

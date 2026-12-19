@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
 import {
   AdminMediaImage,
@@ -11,6 +11,12 @@ import {
   processImageFileToDataUrl,
   saveVideoBlob,
 } from '../../utils/adminMediaStore';
+import {
+  buildListingSharePackage,
+  parseVideoEmbed,
+  sanitizeImageUrl,
+} from '../../utils/mediaEmbed';
+import { SmartVideoPlayer } from '../common/SmartVideoPlayer';
 import {
   Upload,
   Image as ImageIcon,
@@ -28,7 +34,23 @@ import {
   Star,
   X,
   Building2,
+  Share2,
+  Copy,
+  RefreshCw,
+  ExternalLink,
+  Download,
 } from 'lucide-react';
+
+interface FacebookSyncedPost {
+  externalId: string;
+  title: string;
+  description: string;
+  suggestedPriceNgn: number | null;
+  imageUrls: string[];
+  videoUrls: string[];
+  permalinkUrl: string;
+  createdTime: string;
+}
 
 interface AdminMediaPublisherProps {
   onClose?: () => void;
@@ -81,8 +103,113 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
     'HOME_FEATURED',
     'PROPERTY_MARKET',
   ]);
+  const [monetizationTier, setMonetizationTier] = useState<
+    NonNullable<AdminMediaListing['monetizationTier']>
+  >('FEATURED');
+  const [listingSearch, setListingSearch] = useState('');
   const [isPublished, setIsPublished] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Facebook Business Page Draft Sync State
+  const [fbConfigured, setFbConfigured] = useState<boolean | null>(null);
+  const [fbPageMasked, setFbPageMasked] = useState<string | null>(null);
+  const [fbSyncLoading, setFbSyncLoading] = useState(false);
+  const [fbSyncMessage, setFbSyncMessage] = useState<string | null>(null);
+  const [fbPosts, setFbPosts] = useState<FacebookSyncedPost[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/facebook-sync/status', {
+      credentials: 'include',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setFbConfigured(Boolean(data.configured));
+        setFbPageMasked(data.pageIdMasked || null);
+      })
+      .catch(() => {
+        if (active) setFbConfigured(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleFacebookSync = async () => {
+    setFbSyncLoading(true);
+    setFbSyncMessage(null);
+    try {
+      const res = await fetch('/api/admin/facebook-sync', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'ShieldNetHub',
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      setFbConfigured(Boolean(data.configured));
+      if (Array.isArray(data.posts)) {
+        setFbPosts(data.posts);
+      }
+      setFbSyncMessage(
+        data.message ||
+          (res.ok ? 'Sync finished.' : 'Could not fetch posts from Facebook right now.')
+      );
+      if (res.ok && data.configured) {
+        showToast('success', 'Facebook Synced', `${(data.posts || []).length} post(s) ready to load.`);
+      }
+    } catch {
+      setFbSyncMessage('Network error while checking Facebook Page sync.');
+    } finally {
+      setFbSyncLoading(false);
+    }
+  };
+
+  const handleLoadFacebookPost = (post: FacebookSyncedPost) => {
+    setEditingId(null);
+    setTitle(post.title);
+    setDescription(post.description);
+    if (post.suggestedPriceNgn) {
+      setPriceNgn(String(post.suggestedPriceNgn));
+    }
+    setImages(
+      post.imageUrls.map((src, i) => ({
+        id: `fb-img-${Date.now()}-${i}`,
+        name: `Facebook Photo ${i + 1}`,
+        src,
+      }))
+    );
+    setVideos(
+      post.videoUrls.map((src, i) => ({
+        id: `fb-vid-${Date.now()}-${i}`,
+        name: `Facebook Video ${i + 1}`,
+        src,
+      }))
+    );
+    setFormError(null);
+    showToast(
+      'success',
+      'Facebook Draft Loaded',
+      'Confirm price, district, title document, and placement before publishing.'
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCopySocialCaption = async (item: AdminMediaListing, platform: string) => {
+    const share = buildListingSharePackage(item);
+    try {
+      await navigator.clipboard.writeText(share.caption);
+      showToast(
+        'success',
+        `${platform} Caption Copied`,
+        `Paste your caption & listing link directly inside ${platform}.`
+      );
+    } catch {
+      showToast('error', 'Copy Failed', 'Please copy the listing text manually.');
+    }
+  };
 
   const resetForm = () => {
     setEditingId(null);
@@ -108,6 +235,7 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
     setImageUrlInput('');
     setVideoUrlInput('');
     setPlacementLocations(['HOME_FEATURED', 'PROPERTY_MARKET']);
+    setMonetizationTier('FEATURED');
     setIsPublished(true);
     setFormError(null);
   };
@@ -134,6 +262,7 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
     setImages(item.images);
     setVideos(item.videos);
     setPlacementLocations(item.placementLocations);
+    setMonetizationTier(item.monetizationTier || 'STANDARD');
     setIsPublished(item.isPublished);
     setFormError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -198,31 +327,53 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
   };
 
   const handleAddImageUrl = () => {
-    const clean = imageUrlInput.trim();
-    if (!clean) return;
+    const safeSrc = sanitizeImageUrl(imageUrlInput);
+    if (!safeSrc) {
+      showToast('error', 'Invalid Image URL', 'Paste a valid https:// image link.');
+      return;
+    }
     setImages((prev) => [
       ...prev,
       {
         id: `img-url-${Date.now()}`,
-        name: clean.split('/').pop() || 'Image URL',
-        src: clean,
+        name: safeSrc.split('/').pop()?.split('?')[0] || 'Linked Image',
+        src: safeSrc,
       },
     ]);
     setImageUrlInput('');
+    showToast('success', 'Image Link Added', 'Linked with zero storage used.');
   };
 
   const handleAddVideoUrl = () => {
-    const clean = videoUrlInput.trim();
-    if (!clean) return;
+    const parsed = parseVideoEmbed(videoUrlInput);
+    if (!parsed) {
+      showToast(
+        'error',
+        'Invalid Video Link',
+        'Paste a valid YouTube, TikTok, Instagram, Facebook, Vimeo, or MP4 https:// link.'
+      );
+      return;
+    }
     setVideos((prev) => [
       ...prev,
       {
         id: `vid-url-${Date.now()}`,
-        name: clean.split('/').pop() || 'Video URL',
-        src: clean,
+        name: `${parsed.platformLabel} Video`,
+        src: parsed.safeUrl,
       },
     ]);
+    // Automatically reuse YouTube cover thumbnail if no image is added yet
+    if (parsed.thumbnailUrl && images.length === 0) {
+      setImages([
+        {
+          id: `img-yt-${Date.now()}`,
+          name: 'YouTube Cover Thumbnail',
+          src: parsed.thumbnailUrl,
+        },
+      ]);
+    }
     setVideoUrlInput('');
+    showToast('success', `${parsed.platformLabel} Link Linked`, 'Streams directly with zero storage used.');
   };
 
   const toggleLocation = (loc: MediaPlacementLocation) => {
@@ -297,6 +448,7 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
       images,
       videos,
       placementLocations,
+      monetizationTier,
       isPublished,
     };
 
@@ -310,6 +462,111 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
 
   return (
     <div className="space-y-6">
+      {/* Facebook Business Page Auto-Fetch Panel (Zero-Storage Draft Import) */}
+      <div className="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 bg-gradient-to-r from-blue-50 via-white to-sky-50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
+              <Share2 className="w-4 h-4 text-blue-600" />
+              <span>Import Drafts from Facebook Business Page</span>
+              {fbConfigured === true && fbPageMasked && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  Connected ({fbPageMasked})
+                </span>
+              )}
+            </h3>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Pull recent posts, image links, and video links straight from your Facebook Business Page into the form below — zero extra storage used.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={fbSyncLoading}
+            onClick={handleFacebookSync}
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${fbSyncLoading ? 'animate-spin' : ''}`} />
+            <span>{fbSyncLoading ? 'Fetching...' : 'Fetch Facebook Posts'}</span>
+          </button>
+        </div>
+
+        {(fbSyncMessage || fbConfigured === false || fbPosts.length > 0) && (
+          <div className="px-6 py-3.5 border-t border-blue-100 space-y-3 bg-white">
+            {fbSyncMessage && (
+              <div className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                {fbSyncMessage}
+              </div>
+            )}
+
+            {fbConfigured === false && !fbSyncMessage && (
+              <div className="text-[11px] text-slate-600 bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2">
+                To enable Facebook Business Page sync, add <code className="font-mono font-bold">FACEBOOK_PAGE_ID</code> and <code className="font-mono font-bold">FACEBOOK_PAGE_ACCESS_TOKEN</code> in your project Secrets. You can also post directly below and share to WhatsApp, Facebook, Instagram, and TikTok in one click.
+              </div>
+            )}
+
+            {fbPosts.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {fbPosts.map((post) => (
+                  <div
+                    key={post.externalId}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="space-y-1.5">
+                      {post.imageUrls[0] && (
+                        <img
+                          src={post.imageUrls[0]}
+                          alt={post.title}
+                          className="w-full h-24 object-cover rounded-lg border border-slate-200"
+                        />
+                      )}
+                      <div className="text-xs font-bold text-slate-900 line-clamp-2">
+                        {post.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-2">
+                        <span>{post.imageUrls.length} photo(s)</span>
+                        <span>·</span>
+                        <span>{post.videoUrls.length} video(s)</span>
+                        {post.suggestedPriceNgn && (
+                          <>
+                            <span>·</span>
+                            <span className="font-bold text-emerald-700">
+                              ₦{post.suggestedPriceNgn.toLocaleString()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                      {post.permalinkUrl ? (
+                        <a
+                          href={post.permalinkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>View Post</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleLoadFacebookPost(post)}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>Load into Form</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Form Header */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -320,11 +577,11 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
             <div>
               <h2 className="text-sm sm:text-base font-bold font-display">
                 {editingId
-                  ? 'Edit Uploaded Property & Media Listing'
-                  : 'Upload Property Media, Pricing & Choose Display Location'}
+                  ? 'ShieldNet Hub Admin — Edit Property Listing'
+                  : 'ShieldNet Hub Admin — Post & Monetize Property Listings'}
               </h2>
               <p className="text-[11px] text-slate-400">
-                Upload photos, walkthrough videos, pricing, full specifications, and pick exactly where on ShieldNet Hub it should appear.
+                Create, edit, publish, sponsor, and place verified estate listings with photos, videos, pricing, and SEO-friendly descriptions.
               </p>
             </div>
           </div>
@@ -698,20 +955,23 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
               )}
             </div>
 
-            {/* Videos Upload Card */}
-            <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
-              <div className="flex items-center justify-between">
+            {/* Videos Link-First Card (Zero Storage) */}
+            <div className="p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                   <Video className="w-4 h-4 text-emerald-600" />
-                  <span>Upload Walkthrough Videos ({videos.length})</span>
+                  <span>Property Video Links ({videos.length})</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Zero Storage
+                  </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{uploadingVideos ? 'Uploading...' : 'Select Videos'}</span>
+                  <span>{uploadingVideos ? 'Uploading...' : 'Optional Upload'}</span>
                 </button>
                 <input
                   ref={videoInputRef}
@@ -723,36 +983,34 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
                 />
               </div>
 
-              <div
-                onClick={() => videoInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 hover:border-emerald-400 rounded-xl p-5 text-center cursor-pointer transition-colors bg-white"
-              >
-                <Video className="w-7 h-7 text-emerald-500 mx-auto mb-1.5" />
-                <p className="text-xs font-semibold text-slate-700">
-                  Click to upload MP4, WebM or MOV walkthrough videos
+              {/* Primary Video Link Paste Box */}
+              <div className="rounded-xl bg-white border border-emerald-200 p-3.5 space-y-2">
+                <p className="text-[11px] font-semibold text-slate-700">
+                  Paste any link from <strong>YouTube, Shorts, TikTok, Instagram Reels, Facebook Video, Vimeo</strong> or direct <strong>MP4</strong>. It plays inline and saves your server storage!
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Videos play natively inside selected site placements.
-                </p>
-              </div>
-
-              {/* Optional Video URL Paste */}
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={videoUrlInput}
-                  onChange={(e) => setVideoUrlInput(e.target.value)}
-                  placeholder="Or paste an MP4/video URL (https://...)"
-                  className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddVideoUrl}
-                  className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Link2 className="w-3.5 h-3.5" />
-                  <span>Add URL</span>
-                </button>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={videoUrlInput}
+                    onChange={(e) => setVideoUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddVideoUrl();
+                      }
+                    }}
+                    placeholder="https://youtube.com/... or TikTok / Instagram / Facebook / MP4 link"
+                    className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddVideoUrl}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    <span>Fetch Link</span>
+                  </button>
+                </div>
               </div>
 
               {videos.length > 0 && (
@@ -762,19 +1020,22 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
                       key={vid.id}
                       className="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 p-2 space-y-1.5"
                     >
-                      <video
-                        src={vid.src}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        className="w-full max-h-40 rounded-lg bg-black object-contain"
-                      />
-                      <div className="flex items-center justify-between text-[11px] text-slate-300 px-1">
-                        <span className="truncate font-medium">{vid.name}</span>
+                      <div className="w-full h-44 rounded-lg overflow-hidden bg-black">
+                        <SmartVideoPlayer
+                          src={vid.src}
+                          title={vid.name}
+                          className="w-full h-full"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-300 px-1 gap-2">
+                        <span className="truncate font-medium">
+                          {vid.name}
+                          {!vid.blobKey ? ' · External Stream' : ' · Local Upload'}
+                        </span>
                         <button
                           type="button"
                           onClick={() => setVideos((prev) => prev.filter((item) => item.id !== vid.id))}
-                          className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 cursor-pointer"
+                          className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Remove</span>
@@ -858,6 +1119,69 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
             </div>
           </div>
 
+          {/* Monetization & Promotion Tier */}
+          <div className="rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 to-white p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  Monetization &amp; Promotion Tier
+                </h4>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Assign a revenue/sponsorship level to prioritize visibility and drive faster buyer enquiries.
+                </p>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                Revenue Ready
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {(
+                [
+                  {
+                    id: 'STANDARD',
+                    label: 'Standard',
+                    note: 'Regular marketplace indexing',
+                  },
+                  {
+                    id: 'FEATURED',
+                    label: 'Featured',
+                    note: 'Highlighted badge & boosted rank',
+                  },
+                  {
+                    id: 'SPONSORED_TOP',
+                    label: 'Sponsored Top',
+                    note: 'Pinned priority slot for buyers',
+                  },
+                  {
+                    id: 'HERO_TAKEOVER',
+                    label: 'Hero Takeover',
+                    note: 'Top homepage banner placement',
+                  },
+                ] as const
+              ).map((tier) => {
+                const active = monetizationTier === tier.id;
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => setMonetizationTier(tier.id)}
+                    className={`text-left rounded-lg border px-3 py-2.5 transition-all cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-amber-300'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{tier.label}</div>
+                    <div className={`text-[10px] mt-0.5 ${active ? 'text-amber-300' : 'text-slate-500'}`}>
+                      {tier.note}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Submit & Visibility Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-200">
             <label className="inline-flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
@@ -892,26 +1216,44 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
 
       {/* Published Listings Manager */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
               <Layers className="w-4 h-4 text-sky-600" />
-              <span>Published Admin Media &amp; Properties ({adminMediaListings.length})</span>
+              <span>ShieldNet Hub Live Listings ({adminMediaListings.length})</span>
             </h3>
             <p className="text-[11px] text-slate-500">
-              Manage visibility, edit pricing/descriptions, or change where each upload appears.
+              Search, edit pricing/descriptions, toggle visibility, or manage sponsored tiers.
             </p>
           </div>
+          <input
+            type="search"
+            value={listingSearch}
+            onChange={(e) => setListingSearch(e.target.value)}
+            placeholder="Search listings by title or location..."
+            className="w-full sm:w-64 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
         </div>
 
         <div className="p-5">
           {adminMediaListings.length === 0 ? (
             <div className="text-center py-10 border border-dashed border-slate-200 rounded-xl text-xs text-slate-500">
-              No custom admin uploads yet. Use the form above to upload property photos, videos, pricing, and select display locations.
+              No custom admin listings yet. Use the form above to post verified properties, photos, videos, and sponsored placements.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {adminMediaListings.map((item) => (
+              {adminMediaListings
+                .filter((item) => {
+                  const q = listingSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    item.title.toLowerCase().includes(q) ||
+                    item.district.toLowerCase().includes(q) ||
+                    item.city.toLowerCase().includes(q) ||
+                    item.sellerName.toLowerCase().includes(q)
+                  );
+                })
+                .map((item) => (
                 <div
                   key={item.id}
                   className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3"
@@ -925,7 +1267,29 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
                           className="w-full h-full object-cover"
                         />
                       ) : item.videos[0] ? (
-                        <video src={item.videos[0].src} className="w-full h-full object-cover" muted />
+                        (() => {
+                          const parsed = parseVideoEmbed(item.videos[0].src);
+                          if (parsed?.thumbnailUrl) {
+                            return (
+                              <img
+                                src={parsed.thumbnailUrl}
+                                alt={item.title}
+                                className="w-full h-full object-cover"
+                              />
+                            );
+                          }
+                          if (parsed?.kind === 'video') {
+                            return (
+                              <video src={parsed.safeUrl} className="w-full h-full object-cover" muted />
+                            );
+                          }
+                          return (
+                            <div className="w-full h-full flex flex-col items-center justify-center text-emerald-400 gap-1">
+                              <Video className="w-5 h-5" />
+                              <span className="text-[9px] font-bold uppercase">{parsed?.platformLabel || 'Video'}</span>
+                            </div>
+                          );
+                        })()
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-sky-400">
                           <Building2 className="w-6 h-6" />
@@ -934,10 +1298,25 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">
-                          {item.category.replace('_', ' ')}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">
+                            {item.category.replace('_', ' ')}
+                          </span>
+                          {item.monetizationTier && item.monetizationTier !== 'STANDARD' && (
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                                item.monetizationTier === 'HERO_TAKEOVER'
+                                  ? 'bg-amber-500 text-white border-amber-600'
+                                  : item.monetizationTier === 'SPONSORED_TOP'
+                                  ? 'bg-indigo-600 text-white border-indigo-700'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}
+                            >
+                              {item.monetizationTier.replace('_', ' ')}
+                            </span>
+                          )}
+                        </div>
                         <span
                           className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                             item.isPublished
@@ -972,6 +1351,51 @@ export const AdminMediaPublisher: React.FC<AdminMediaPublisherProps> = ({ onClos
                       );
                     })}
                   </div>
+
+                  {/* One-Click Social Share Bar */}
+                  {(() => {
+                    const share = buildListingSharePackage(item);
+                    return (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1 mr-1">
+                          <Share2 className="w-3 h-3" />
+                          <span>Share:</span>
+                        </span>
+                        <a
+                          href={share.whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold"
+                        >
+                          WhatsApp
+                        </a>
+                        <a
+                          href={share.facebookHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold"
+                        >
+                          Facebook
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleCopySocialCaption(item, 'Instagram')}
+                          className="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Copy className="w-2.5 h-2.5" />
+                          <span>Instagram</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopySocialCaption(item, 'TikTok')}
+                          className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Copy className="w-2.5 h-2.5" />
+                          <span>TikTok</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Actions */}
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">

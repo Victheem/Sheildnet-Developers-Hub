@@ -345,7 +345,7 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
                     Workspace Security Token / Key
                   </label>
-                  <span className="text-[10px] text-slate-400 font-mono">Demo token active</span>
+                  <span className="text-[10px] text-slate-400 font-mono">Encrypted session</span>
                 </div>
                 <input
                   type="password"

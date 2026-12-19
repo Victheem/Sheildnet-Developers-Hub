@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { usePlatform } from '../../context/PlatformContext';
 import { AdminMediaListing, MediaPlacementLocation } from '../../types';
 import {
@@ -12,7 +13,11 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Share2,
+  Copy,
 } from 'lucide-react';
+import { SmartVideoPlayer } from '../common/SmartVideoPlayer';
+import { buildListingSharePackage } from '../../utils/mediaEmbed';
 
 interface AdminMediaShowcaseProps {
   location: MediaPlacementLocation;
@@ -31,7 +36,7 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
   sectionSubtitle = 'Newly published properties, photos, and walkthrough videos.',
   onSelectEstate,
 }) => {
-  const { adminMediaListings, submitMarketplaceEnquiry } = usePlatform();
+  const { adminMediaListings, submitMarketplaceEnquiry, showToast } = usePlatform();
 
   const items = useMemo(
     () =>
@@ -86,7 +91,13 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
 
   return (
     <section className="py-10 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 pb-3 border-b border-slate-200">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.4 }}
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 pb-3 border-b border-slate-200"
+      >
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-sky-600 mb-1 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
@@ -100,31 +111,34 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
         <span className="text-xs font-semibold text-slate-500">
           Showing <strong className="text-slate-900">{items.length}</strong> published showcase(s)
         </span>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const hasPhotos = item.images.length > 0;
           const hasVideos = item.videos.length > 0;
           const activeMode =
             cardMediaMode[item.id] || (hasPhotos ? 'PHOTO' : 'VIDEO');
 
           return (
-            <article
+            <motion.article
               key={item.id}
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.42, delay: (idx % 3) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -4 }}
               className="bg-white rounded-2xl border border-slate-200 hover:border-sky-400/80 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"
             >
               <div>
                 {/* Media Frame */}
                 <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
                   {activeMode === 'VIDEO' && hasVideos ? (
-                    <video
+                    <SmartVideoPlayer
                       src={item.videos[0].src}
                       poster={item.images[0]?.src}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="w-full h-full object-contain bg-black"
+                      title={item.title}
+                      className="w-full h-full"
                     />
                   ) : hasPhotos ? (
                     <img
@@ -251,7 +265,7 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
                   </button>
                 </div>
               </div>
-            </article>
+            </motion.article>
           );
         })}
       </div>
@@ -319,12 +333,11 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
 
                 <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
                   {modalTab === 'VIDEOS' && selectedItem.videos[modalMediaIdx] ? (
-                    <video
+                    <SmartVideoPlayer
                       src={selectedItem.videos[modalMediaIdx].src}
                       poster={selectedItem.images[0]?.src}
-                      controls
-                      playsInline
-                      className="w-full h-full object-contain bg-black"
+                      title={selectedItem.title}
+                      className="w-full h-full"
                     />
                   ) : selectedItem.images[modalMediaIdx] ? (
                     <img
@@ -333,11 +346,10 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : selectedItem.videos[0] ? (
-                    <video
+                    <SmartVideoPlayer
                       src={selectedItem.videos[0].src}
-                      controls
-                      playsInline
-                      className="w-full h-full object-contain bg-black"
+                      title={selectedItem.title}
+                      className="w-full h-full"
                     />
                   ) : null}
                 </div>
@@ -413,6 +425,61 @@ export const AdminMediaShowcase: React.FC<AdminMediaShowcaseProps> = ({
                     <ShieldCheck className="w-4 h-4" />
                     <span>{selectedItem.titleType}</span>
                   </div>
+
+                  {/* Quick Social Share */}
+                  {(() => {
+                    const share = buildListingSharePackage(selectedItem);
+                    const copyCaption = async (platform: string) => {
+                      try {
+                        await navigator.clipboard.writeText(share.caption);
+                        showToast('success', `${platform} Caption Copied`, `Paste the ready caption and link into ${platform}.`);
+                      } catch {
+                        showToast('error', 'Copy Failed', 'Please select and copy the listing details manually.');
+                      }
+                    };
+                    return (
+                      <div className="mt-3 pt-3 border-t border-slate-200 space-y-2">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                          <Share2 className="w-3 h-3" />
+                          <span>Share Listing</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <a
+                            href={share.whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold"
+                          >
+                            WhatsApp
+                          </a>
+                          <a
+                            href={share.facebookHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold"
+                          >
+                            Facebook
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => copyCaption('Instagram')}
+                            className="px-2.5 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Copy className="w-3 h-3" />
+                            <span>Instagram</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyCaption('TikTok')}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Copy className="w-3 h-3" />
+                            <span>TikTok</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <form onSubmit={handleEnquirySubmit} className="space-y-3">

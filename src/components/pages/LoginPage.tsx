@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion } from 'motion/react';
-import { useAuth, DEMO_ACCESS_PIN, WorkspaceRoleKey } from '../../context/AuthContext';
+import { useAuth, WorkspaceRoleKey } from '../../context/AuthContext';
 import { usePlatform } from '../../context/PlatformContext';
 import { PlatformLogo } from '../common/Navbar';
 import {
@@ -9,13 +9,10 @@ import {
   Mail,
   ArrowRight,
   ArrowLeft,
-  KeyRound,
   AlertCircle,
   CheckCircle2,
   Eye,
   EyeOff,
-  ChevronDown,
-  ChevronUp,
   UserPlus,
   Building2,
   Users,
@@ -71,57 +68,6 @@ const WORKSPACE_GATEWAY_CARDS = [
   },
 ] as const;
 
-const DEMO_ACCOUNTS = [
-  {
-    label: 'ShieldNet Platform Admin (Super Admin)',
-    email: 'admin@shieldnethub.com.ng',
-    pass: 'ShieldAdmin!2026',
-    roleHint: 'Full control: add & assign Developers, Estates, Estate Managers, Agents & Clients (/platform-admin)',
-  },
-  {
-    label: 'Velvet Villa Estate Manager (Estate & Tenants Control)',
-    email: 'velvetvilla@shieldnethub.com.ng',
-    pass: 'EstateDemo!2026',
-    roleHint: 'Controls Velvet Villa Estate, Apo Gude & its tenants/residents (/estate)',
-  },
-  {
-    label: 'Love Gate Estate Manager (Estate & Tenants Control)',
-    email: 'lovegate@shieldnethub.com.ng',
-    pass: 'EstateDemo!2026',
-    roleHint: 'Controls Love Gate Estate, Airport Road & its tenants/residents (/estate)',
-  },
-  {
-    label: 'Velvet Villa Developer (Atasun Group)',
-    email: 'info@grandviewestates.ng',
-    pass: 'DevDemo!2026',
-    roleHint: 'Velvet Villa / Atasun Group Developer HQ, inventory, CRM & post-payment buyer provisioning (/developer)',
-  },
-  {
-    label: 'Love Gate Developer (Gallant Grace Properties)',
-    email: 'director@lovegateestate.ng',
-    pass: 'DevDemo!2026',
-    roleHint: 'Love Gate Developer HQ, inventory & sales (/developer)',
-  },
-  {
-    label: 'Approved Property Agent',
-    email: 'chidi.okafor@shieldnet.ng',
-    pass: 'AgentDemo!2026',
-    roleHint: 'Redirects directly to Agent workspace (/agent)',
-  },
-  {
-    label: 'Client / Buyer Account (Velvet Villa Plot VV-A03)',
-    email: 'emeka.nwosu@gmail.com',
-    pass: 'ClientDemo!2026',
-    roleHint: 'Redirects directly to Client portal (/account)',
-  },
-  {
-    label: 'Multi-Role Partner (Dev + Estate + Agent + Client)',
-    email: 'partner.multi@shieldnethub.com.ng',
-    pass: 'MultiDemo!2026',
-    roleHint: 'Opens Workspace Selector (/select-workspace)',
-  },
-];
-
 export const LoginPage: React.FC<LoginPageProps> = ({
   nextPath,
   estateIdParam,
@@ -130,7 +76,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 }) => {
   const {
     login,
-    loginWithDemoPin,
     logout,
     recoverPassword,
     resetPassword,
@@ -147,8 +92,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     ? estates.find((e) => e.id === estateIdParam) || null
     : null;
 
-  const isLoveGate = activeEstate?.id === 'estate-love-gate';
-
   // Estate-specific 4-option login gateway cards (Client, Staff, Admin, Agent)
   const estateLoginOptions = [
     {
@@ -157,8 +100,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       title: 'Client Login',
       subtitle: 'Buyer Property Passport, verified payments, locked plot allocation & documents',
       icon: User,
-      demoEmail: 'emeka.nwosu@gmail.com',
-      demoPass: 'ClientDemo!2026',
     },
     {
       key: 'ESTATE_MANAGER' as const,
@@ -166,10 +107,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       title: 'Staff Login',
       subtitle: 'Estate operations staff, site engineers, residents, gate passes & maintenance',
       icon: UserCog,
-      demoEmail: isLoveGate
-        ? 'lovegate@shieldnethub.com.ng'
-        : 'velvetvilla@shieldnethub.com.ng',
-      demoPass: 'EstateDemo!2026',
     },
     {
       key: 'DEVELOPER' as const,
@@ -177,10 +114,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       title: 'Admin Login',
       subtitle: 'Estate & Developer Admin HQ — clients, inventory, staff, expenses & analytics',
       icon: ShieldCheck,
-      demoEmail: isLoveGate
-        ? 'director@lovegateestate.ng'
-        : 'info@grandviewestates.ng',
-      demoPass: 'DevDemo!2026',
     },
     {
       key: 'AGENT' as const,
@@ -188,8 +121,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       title: 'Agent Login',
       subtitle: 'Authorised sales agents, buyer leads, site inspections & commissions',
       icon: Briefcase,
-      demoEmail: 'chidi.okafor@shieldnet.ng',
-      demoPass: 'AgentDemo!2026',
     },
   ];
 
@@ -202,13 +133,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   const [mode, setMode] = useState<'SIGN_IN' | 'RECOVER' | 'RESET' | 'BOOTSTRAP_ADMIN'>('SIGN_IN');
-  const [authMethod, setAuthMethod] = useState<'DEMO_PIN' | 'CREDENTIALS'>('DEMO_PIN');
   const [pinWorkspaceRole, setPinWorkspaceRole] = useState<WorkspaceRoleKey>(() =>
     resolveInitialRoleFromNext(nextPath)
   );
-  const [demoPin, setDemoPin] = useState('');
-  const [showPin, setShowPin] = useState(false);
-  const pinInputRef = useRef<HTMLInputElement>(null);
 
   const [targetDestination, setTargetDestination] = useState<string | null>(nextPath || null);
   const [selectedEstateRoleLabel, setSelectedEstateRoleLabel] = useState<string | null>(null);
@@ -221,7 +148,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [recoveryIdentifier, setRecoveryIdentifier] = useState('');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [demoCodeNotice, setDemoCodeNotice] = useState<string | null>(null);
 
   // One-time Platform Admin first-run setup states
   const [adminName, setAdminName] = useState('');
@@ -232,7 +158,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [showDemoHelper, setShowDemoHelper] = useState(true);
 
   const handleWorkspaceCardClick = (card: (typeof WORKSPACE_GATEWAY_CARDS)[number]) => {
     setErrorMsg(null);
@@ -245,11 +170,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setSelectedEstateRoleLabel(card.title);
     setMode('SIGN_IN');
     setTimeout(() => {
-      if (authMethod === 'DEMO_PIN') {
-        pinInputRef.current?.focus();
-      } else {
-        identifierInputRef.current?.focus();
-      }
+      identifierInputRef.current?.focus();
     }, 60);
   };
 
@@ -259,33 +180,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setPinWorkspaceRole(option.key);
     setSelectedEstateRoleLabel(option.title);
     setTargetDestination(option.route);
-    setIdentifier(option.demoEmail);
-    setPassword(option.demoPass);
     setMode('SIGN_IN');
     setTimeout(() => {
-      if (authMethod === 'DEMO_PIN') {
-        pinInputRef.current?.focus();
-      } else {
-        identifierInputRef.current?.focus();
-      }
+      identifierInputRef.current?.focus();
     }, 60);
-  };
-
-  const handlePinUnlock = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setSubmitting(true);
-
-    const res = await loginWithDemoPin(demoPin, pinWorkspaceRole, activeEstate?.id || estateIdParam);
-    setSubmitting(false);
-
-    if (!res.ok) {
-      setErrorMsg(res.error || 'Invalid Demo PIN.');
-      return;
-    }
-
-    onNavigate(res.redirectTo || '/developer');
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -309,7 +207,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
-    setDemoCodeNotice(null);
     setSubmitting(true);
 
     const res = await recoverPassword(recoveryIdentifier.trim());
@@ -320,11 +217,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
-    setSuccessMsg(res.message || 'Recovery code generated.');
-    if (res.demoResetCode) {
-      setDemoCodeNotice(res.demoResetCode);
-      setResetCode(res.demoResetCode);
-    }
+    setSuccessMsg(
+      res.message || 'If that account exists, password recovery instructions have been issued.'
+    );
     setMode('RESET');
   };
 
@@ -346,7 +241,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setPassword('');
     setNewPassword('');
     setResetCode('');
-    setDemoCodeNotice(null);
     setMode('SIGN_IN');
   };
 
@@ -498,133 +392,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div>
                 <p>{successMsg}</p>
-                {demoCodeNotice && (
-                  <div className="mt-2 p-2 rounded-lg bg-white border border-emerald-300 font-mono font-bold text-slate-900 text-xs">
-                    Recovery Code: {demoCodeNotice}
-                  </div>
-                )}
               </div>
             </div>
           )}
 
-          {/* MODE 1: UNIFIED SIGN IN (DEMO PIN ACCESS OR EMAIL/PASSWORD) */}
+          {/* MODE 1: LIVE SECURE SIGN IN (EMAIL & PASSWORD) */}
           {mode === 'SIGN_IN' && (
             <div className="space-y-4">
-              {/* Auth Method Switcher */}
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMsg(null);
-                    setAuthMethod('DEMO_PIN');
-                  }}
-                  className={`py-2 px-3 rounded-lg font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    authMethod === 'DEMO_PIN'
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Demo PIN Access</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMsg(null);
-                    setAuthMethod('CREDENTIALS');
-                  }}
-                  className={`py-2 px-3 rounded-lg font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    authMethod === 'CREDENTIALS'
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Lock className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Email &amp; Password</span>
-                </button>
-              </div>
-
-              {authMethod === 'DEMO_PIN' ? (
-                <form onSubmit={handlePinUnlock} className="space-y-4 text-xs">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-2">
-                      Select Dashboard Workspace
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {(
-                        [
-                          { key: 'DEVELOPER', label: 'Developer HQ' },
-                          { key: 'ESTATE_MANAGER', label: 'Estate Staff' },
-                          { key: 'AGENT', label: 'Sales Agent' },
-                          { key: 'CLIENT', label: 'Client Portal' },
-                          { key: 'PLATFORM_ADMIN', label: 'ShieldNet Admin' },
-                        ] as { key: WorkspaceRoleKey; label: string }[]
-                      ).map((opt) => (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          onClick={() => {
-                            setPinWorkspaceRole(opt.key);
-                            setErrorMsg(null);
-                          }}
-                          className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
-                            pinWorkspaceRole === opt.key
-                              ? 'bg-sky-50 border-sky-500 text-sky-900 shadow-xs'
-                              : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="font-bold text-slate-700">Demo Access PIN</label>
-                      <span className="text-[11px] font-mono text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
-                        Demo PIN: <strong>{DEMO_ACCESS_PIN}</strong>
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        ref={pinInputRef}
-                        type={showPin ? 'text' : 'password'}
-                        inputMode="numeric"
-                        maxLength={8}
-                        required
-                        value={demoPin}
-                        onChange={(e) => setDemoPin(e.target.value)}
-                        placeholder="Enter 4-digit PIN (e.g. 2026)"
-                        className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 text-slate-900 font-mono text-base tracking-[0.25em] focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPin((v) => !v)}
-                        aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
-                        className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                      >
-                        {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full py-3 bg-slate-900 hover:bg-sky-600 disabled:bg-slate-400 text-white text-sm font-bold rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>{submitting ? 'Unlocking Dashboard...' : 'Unlock Dashboard with PIN'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <p className="text-[11px] text-slate-500 text-center">
-                    Temporary demo-period PIN access — works without live database authentication.
-                  </p>
-                </form>
-              ) : (
-                <form onSubmit={handleSignIn} className="space-y-4 text-xs">
+              <form onSubmit={handleSignIn} className="space-y-4 text-xs">
                   <div>
                     <label className="block font-bold text-slate-700 mb-1.5">
                       Email Address or Phone Number
@@ -702,8 +477,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <span>Apply for Onboarding</span>
                 </button>
               </div>
-                </form>
-              )}
+              </form>
             </div>
           )}
 
@@ -878,45 +652,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
           )}
 
-          {mode === 'SIGN_IN' && (
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setShowDemoHelper((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-sky-600" />
-                  <span>Demo Site Test Accounts</span>
-                </span>
-                {showDemoHelper ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </button>
-
-              {showDemoHelper && (
-                <div className="mt-3 space-y-2">
-                  {DEMO_ACCOUNTS.map((acc) => (
-                    <button
-                      key={acc.email}
-                      type="button"
-                      onClick={() => {
-                        setIdentifier(acc.email);
-                        setPassword(acc.pass);
-                        setErrorMsg(null);
-                      }}
-                      className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900">{acc.label}</span>
-                        <span className="text-[10px] font-semibold text-sky-700">Click to fill</span>
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-600 mt-0.5">{acc.email}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{acc.roleHint}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Right Column: Estate Login Options (Client, Staff, Admin, Agent) OR Global Workspace Gateway */}

@@ -23,15 +23,12 @@ import {
   Send,
   ArrowUpRight,
 } from 'lucide-react';
+import { SmartVideoPlayer } from '../common/SmartVideoPlayer';
 
 import heroMarketVillasImg from '../../assets/images/market_hero_abuja_villas_1797096942655.jpg';
-import maitamaDuplexImg from '../../assets/images/market_house_maitama_duplex_1797096943755.jpg';
-import servicedLandImg from '../../assets/images/market_land_serviced_plots_1797096943405.jpg';
-import smartTerracesImg from '../../assets/images/market_property_smart_terraces_1797096943532.jpg';
 import velvetDetachedImg from '../../assets/images/velvet_flyer_detached_500_1796905202096.jpg';
 import velvetSemiDetImg from '../../assets/images/velvet_flyer_semidet_350_1796905197529.jpg';
 import velvetTerraceImg from '../../assets/images/velvet_flyer_terrace_250_1796905200372.jpg';
-import commercialPlazaImg from '../../assets/images/prototype_commercial_plaza_1796882050313.jpg';
 const LOVE_GATE_PROTO_180_IMG = '/assets/aistudio/diedie1_cd052190.jpeg';
 const LOVE_GATE_PROTO_250_IMG = '/assets/aistudio/diedie2_f76a2177.jpeg';
 const LOVE_GATE_PROTO_450_PENTHOUSE_IMG = '/assets/aistudio/diedie3_8caf312a.jpeg';
@@ -91,34 +88,6 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
       'Asphalted internal boulevards, concrete drainage & solar lighting',
       'Flexible initial deposit with extended 12, 18 & 24-month spread plans',
       'Backed by Atasun Group corporate title perfection guarantee',
-    ],
-  },
-  {
-    id: 'mkt-maitama-5bed',
-    title: '5-Bedroom Detached Smart Villa with BQ',
-    category: 'HOUSE',
-    categoryLabel: 'Finished House',
-    city: 'Abuja',
-    district: 'Maitama Extension',
-    priceNgn: 185000000,
-    sizeSqm: 620,
-    bedrooms: 5,
-    bathrooms: 6,
-    parkingBays: 5,
-    titleType: 'Certificate of Occupancy (C of O)',
-    registryRef: 'FCDA/COFO/MTM-8821',
-    sellerName: 'Atasun Group Private Collection',
-    availabilityLabel: 'Ready to Move In',
-    paymentPlanAvailable: true,
-    featured: true,
-    image: maitamaDuplexImg,
-    summary:
-      'Turnkey 5-bedroom contemporary detached residence featuring floor-to-ceiling glazing, home automation, fitted Italian kitchen, landscaped garden, and independent gatehouse.',
-    highlights: [
-      'Verified C of O cleared at AGIS with zero encumbrances',
-      'Smart lighting, CCTV security perimeter & solar inverter readiness',
-      'Double-volume living room, rooftop terrace & fitted wet/dry kitchen',
-      'Private interlocking compound accommodating up to 5 SUVs',
     ],
   },
   {
@@ -201,30 +170,6 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     ],
   },
   {
-    id: 'mkt-kyami-land',
-    title: '600 sqm Serviced Boulevard Plot — Airport Corridor',
-    category: 'LAND',
-    categoryLabel: 'Verified Land',
-    city: 'Abuja',
-    district: 'Kyami (Airport Road)',
-    priceNgn: 11500000,
-    sizeSqm: 600,
-    titleType: 'FCDA R of O & Survey Beaconed',
-    registryRef: 'AGIS/KYM/2026-119',
-    sellerName: 'Atasun Group',
-    availabilityLabel: 'Fast Selling',
-    paymentPlanAvailable: true,
-    image: servicedLandImg,
-    summary:
-      'Dry, level, beaconed 600 sqm residential plot along the high-growth Kyami Airport Road corridor with paved estate roads, perimeter fence, and rapid capital appreciation.',
-    highlights: [
-      '12 minutes to Nnamdi Azikiwe International Airport & Centenary City',
-      'Physical beacons planted and ready for immediate site inspection',
-      'Ideal for luxury family residence or medium-term land banking',
-      'Deed of Assignment & Survey Plan issued upon 50% milestone',
-    ],
-  },
-  {
     id: 'mkt-vv-350-land',
     title: 'Velvet Villa 350 sqm Semi-Detached Plot',
     category: 'LAND',
@@ -272,31 +217,6 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
       'High-demand rental and resale tier for young Abuja families',
       'Verified FCDA C of O & perimeter security wall complete',
       'Instant digital Property Passport generated upon payment verification',
-    ],
-  },
-  {
-    id: 'mkt-apo-commercial',
-    title: '800 sqm Mixed-Use Commercial & Retail Corner Plot',
-    category: 'COMMERCIAL',
-    categoryLabel: 'Commercial & Investment',
-    city: 'Abuja',
-    district: 'Apo / Kugbo Corridor',
-    priceNgn: 48000000,
-    sizeSqm: 800,
-    parkingBays: 16,
-    titleType: 'Commercial C of O (Verified)',
-    registryRef: 'FCDA/COM/KGB-7704',
-    sellerName: 'Atasun Group Commercial Desk',
-    availabilityLabel: 'Prime Corner Piece',
-    paymentPlanAvailable: true,
-    image: commercialPlazaImg,
-    summary:
-      'Strategic 800 sqm commercial corner lot zoned for a 3-storey neighborhood retail mall, medical plaza, or corporate office hub serving 1,200+ surrounding households.',
-    highlights: [
-      'Dual-road commercial frontage with high daily vehicular visibility',
-      'Approved commercial zoning with dedicated customer parking bay setback',
-      'Strong commercial lease demand from banks, pharmacies & supermarkets',
-      'Complete AGIS commercial search report ready for legal inspection',
     ],
   },
   {
@@ -349,30 +269,6 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
       'FCDA R of O title document',
       'Flexible Payment Plan available',
       'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
-    ],
-  },
-  {
-    id: 'mkt-kaba-landbank',
-    title: '1,000 sqm Land-Banking Investment Acre Parcel',
-    category: 'COMMERCIAL',
-    categoryLabel: 'Commercial & Investment',
-    city: 'Abuja',
-    district: 'Kubwa Expressway (Kaba)',
-    priceNgn: 18500000,
-    sizeSqm: 1000,
-    titleType: 'FCDA Allocation & Registered Survey',
-    registryRef: 'AGIS/KBA/INV-2026',
-    sellerName: 'Atasun Group',
-    availabilityLabel: 'Investor Special',
-    paymentPlanAvailable: true,
-    image: servicedLandImg,
-    summary:
-      'Expansive 1,000 sqm multi-unit investment parcel along the rapidly expanding Kubwa Expressway (Kaba) growth axis — ideal for mini-estate development or 3-year land banking.',
-    highlights: [
-      'High-appreciation suburban corridor with active road infrastructure',
-      'Suitable for block of flats, terrace row, or corporate land bank',
-      'Bulk buyer documentation & physical beacon demarcation included',
-      '5% outright purchase discount available for verified investors',
     ],
   },
 ];
@@ -660,7 +556,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
           <div className="absolute inset-0 bg-gradient-to-t from-[#070f1e] via-transparent to-[#070f1e]/35" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-12 pb-14 lg:pt-16 lg:pb-16">
+        <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-12 pb-14 lg:pt-16 lg:pb-16">
           <div className="max-w-3xl space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sky-300 tracking-wide">
               <span>ShieldNet Property Market</span>
@@ -767,7 +663,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
       {/* 2. CATEGORY SEGMENTED FILTER BAR + SHORTLIST COUNTER */}
       <section
         id="verified-market-catalog"
-        className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 space-y-8 scroll-mt-24"
+        className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-10 space-y-8 scroll-mt-24"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
           {/* Interactive Category Segmented Control */}
@@ -1109,18 +1005,20 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
                   {activeListing.videos && activeListing.videos.length > 0 && (
                     <div className="space-y-2">
                       <div className="text-xs font-bold text-slate-900">
-                        Uploaded Property Walkthrough Video
+                        Property Walkthrough Video
                       </div>
                       {activeListing.videos.map((vid) => (
-                        <video
+                        <div
                           key={vid.id}
-                          src={vid.src}
-                          poster={activeListing.image}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          className="w-full max-h-64 rounded-xl bg-black object-contain border border-slate-200"
-                        />
+                          className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-200"
+                        >
+                          <SmartVideoPlayer
+                            src={vid.src}
+                            poster={activeListing.image}
+                            title={vid.name || activeListing.title}
+                            className="w-full h-full"
+                          />
+                        </div>
                       ))}
                     </div>
                   )}

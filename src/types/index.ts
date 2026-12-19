@@ -354,6 +354,7 @@ export interface AdminMediaListing {
   images: AdminMediaImage[];
   videos: AdminMediaVideo[];
   placementLocations: MediaPlacementLocation[];
+  monetizationTier?: 'STANDARD' | 'FEATURED' | 'SPONSORED_TOP' | 'HERO_TAKEOVER';
   isPublished: boolean;
   createdAt: string;
 }

@@ -160,7 +160,13 @@ export const PlotInventoryPage: React.FC<PlotInventoryPageProps> = ({
         onSelectEstate={onSelectEstate}
       />
 
-      <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-8">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.4 }}
+        className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-8"
+      >
         {/* Filters Strip */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4 mb-8">
           <div className="flex-1 w-full relative">
@@ -598,7 +604,7 @@ export const PlotInventoryPage: React.FC<PlotInventoryPageProps> = ({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Slide-in Inspection Drawer */}
       <AnimatePresence>

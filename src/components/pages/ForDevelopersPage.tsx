@@ -52,7 +52,7 @@ export const ForDevelopersPage: React.FC<ForDevelopersPageProps> = ({
             referrerPolicy="no-referrer"
           />
         </div>
-        <div className="relative z-10 max-w-5xl mx-auto text-center">
+        <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 text-center">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3 bg-sky-950/60 px-3 py-1 rounded-full border border-sky-800">
             <span>Property Developer & Estate Owner Partnership</span>
           </div>
@@ -105,7 +105,13 @@ export const ForDevelopersPage: React.FC<ForDevelopersPageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.45 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+        >
           <div className="p-8 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-5">
               <Layers className="w-6 h-6" />
@@ -177,12 +183,12 @@ export const ForDevelopersPage: React.FC<ForDevelopersPageProps> = ({
               Fleet of 10 specialized AI agents assisting with Lead Qualification, Property Matching, and Sales Briefings under strict semantic guardrails and tenant data isolation.
             </p>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Interactive Developer ROI & Velocity Calculator */}
-      <section id="calculator" className="bg-slate-900 text-white py-20 px-4 sm:px-8 border-y border-slate-800">
-        <div className="max-w-5xl mx-auto">
+      <section id="calculator" className="bg-slate-900 text-white py-20 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-y border-slate-800 w-full">
+        <div className="w-full">
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">
               <Calculator className="w-4 h-4" />
