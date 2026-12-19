@@ -166,8 +166,8 @@ const ALL_DEMO_WORKSPACES: Record<WorkspaceRoleKey, WorkspaceOption> = {
 function buildDemoPinPayload(roleKey: WorkspaceRoleKey, estateId?: string | null) {
   const isLoveGate = estateId === 'estate-love-gate';
   const devId = isLoveGate ? 'dev-lovegate' : 'dev-grandview';
-  const devName = isLoveGate ? 'Love Gate Properties & Investment Ltd' : 'Atasun Group';
-  const devSlug = isLoveGate ? 'love-gate-properties' : 'atasun-group';
+  const devName = isLoveGate ? 'Gallant Grace Properties Limited' : 'Atasun Group';
+  const devSlug = isLoveGate ? 'gallant-grace-properties' : 'atasun-group';
 
   const baseMembership: DeveloperMembershipInfo = {
     developerId: devId,

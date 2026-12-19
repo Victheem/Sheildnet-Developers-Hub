@@ -21,7 +21,22 @@ interface NavbarProps {
   onNavigate: (path: string) => void;
 }
 
-export const PLATFORM_LOGO_SRC = '/assets/aistudio/WhatsApp_Image_2026-12-17_at_6.03.53_PM_f7d509ad.jpeg';
+export const PLATFORM_LOGO_SRC = '/assets/aistudio/shieldnet_hub_logo.png';
+export const PLATFORM_LOGO_DARK_SRC = '/assets/aistudio/shieldnet_hub_logo_dark.png';
+
+export const PlatformLogo: React.FC<{
+  alt?: string;
+  className?: string;
+  forceDarkSurface?: boolean;
+}> = ({
+  alt = 'ShieldNet Hub — Powered by ShieldNetCore Technologies',
+  className = 'h-12 sm:h-14 w-auto object-contain',
+  forceDarkSurface = false,
+}) => {
+  const { isDark } = useTheme();
+  const src = forceDarkSurface || isDark ? PLATFORM_LOGO_DARK_SRC : PLATFORM_LOGO_SRC;
+  return <img src={src} alt={alt} className={className} />;
+};
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const { authenticated, user, workspaces, logout } = useAuth();
@@ -67,17 +82,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 lg:px-12 py-2 w-full shadow-xs">
       <div className="w-full flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Official ShieldNet Hub Platform Logo (Enlarged with Shining Pulse) */}
+        {/* Zone 1: Official ShieldNet Hub Platform Logo (Transparent, Background-Free) */}
         <button
           onClick={() => handleLinkClick('/')}
-          className="logo-shine-pulse logo-surface flex items-center bg-white px-2.5 py-1 rounded-xl border border-sky-200/80 text-slate-900 transition-transform whitespace-nowrap shrink-0 text-left cursor-pointer"
+          className="logo-shine-pulse flex items-center py-0.5 transition-transform whitespace-nowrap shrink-0 text-left cursor-pointer bg-transparent border-0"
           aria-label="ShieldNet Hub Home"
         >
-          <img
-            src={PLATFORM_LOGO_SRC}
-            alt="ShieldNet Hub — Powered by ShieldNetCore Technologies"
-            className="h-14 sm:h-16 w-auto object-contain rounded-lg"
-          />
+          <PlatformLogo className="h-12 sm:h-14 w-auto object-contain" />
         </button>
 
         {/* Zone 2: Properly Spread Public Navigation */}

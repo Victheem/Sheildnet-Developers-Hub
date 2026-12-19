@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth, WorkspaceRoleKey } from '../../context/AuthContext';
 import { usePlatform } from '../../context/PlatformContext';
 import { useTheme } from '../../context/ThemeContext';
-import { PLATFORM_LOGO_SRC } from '../common/Navbar';
+import { PLATFORM_LOGO_DARK_SRC } from '../common/Navbar';
 import { LeadNotificationsDrawer } from './LeadNotificationsPanel';
 import {
   Shield,
@@ -273,11 +273,11 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => onNavigate('/')}
-              className="logo-shine-pulse logo-surface flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-sky-200/80 shadow-xs hover:opacity-95 transition-opacity cursor-pointer shrink-0"
+              className="logo-shine-pulse flex items-center gap-2 bg-transparent border-0 hover:opacity-95 transition-opacity cursor-pointer shrink-0"
               title="Return to ShieldNet Hub Marketplace"
             >
               <img
-                src={PLATFORM_LOGO_SRC}
+                src={PLATFORM_LOGO_DARK_SRC}
                 alt="ShieldNet Hub"
                 className="h-10 w-auto object-contain"
               />

@@ -426,45 +426,17 @@ export async function ensureAuthSeeded(): Promise<void> {
         },
         {
           id: 'dev-lovegate',
-          name: 'Love Gate Properties & Investment Ltd',
-          slug: 'love-gate-properties',
-          contactPerson: 'High Chief Emmanuel Okafor',
-          businessEmail: 'director@lovegateestate.ng',
-          phone: '+2348097774422',
-          address: 'Suite 204, Heritage Plaza, Airport Road, Abuja FCT',
+          name: 'Gallant Grace Properties Limited',
+          slug: 'gallant-grace-properties',
+          contactPerson: 'Gallant Grace Properties Limited (RC: 7651567)',
+          businessEmail: '',
+          phone: '',
+          address: 'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
           status: 'ACTIVE',
           registrationDate: '2026-01-20',
           subscriptionPlan: 'Professional',
           estatesCount: 1,
-          totalPlotsManaged: 45,
-        },
-        {
-          id: 'dev-apex',
-          name: 'Apex Urban Homes Nigeria',
-          slug: 'apex-urban-homes',
-          contactPerson: 'Mrs. Folake Adeyemi',
-          businessEmail: 'development@apexurban.ng',
-          phone: '+2348094418820',
-          address: '12 Admiralty Way, Lekki Phase 1, Lagos State',
-          status: 'ACTIVE',
-          registrationDate: '2026-01-08',
-          subscriptionPlan: 'Growth',
-          estatesCount: 1,
-          totalPlotsManaged: 62,
-        },
-        {
-          id: 'dev-capital',
-          name: 'Capital Crest Developments',
-          slug: 'capital-crest',
-          contactPerson: 'Engr. Ibrahim Danjuma',
-          businessEmail: 'admin@capitalcrest.com.ng',
-          phone: '+2348027714900',
-          address: 'Suite 402, Sterling Plaza, Wuse II, Abuja FCT',
-          status: 'ACTIVE',
-          registrationDate: '2026-02-01',
-          subscriptionPlan: 'Growth',
-          estatesCount: 1,
-          totalPlotsManaged: 35,
+          totalPlotsManaged: 36,
         },
       ];
 
@@ -503,70 +475,31 @@ export async function ensureAuthSeeded(): Promise<void> {
         {
           id: 'estate-love-gate',
           developerId: 'dev-lovegate',
-          developerName: 'Love Gate Properties & Investment Ltd',
-          name: 'Love Gate Estate, Airport Road',
-          slug: 'love-gate-airport-road',
-          tagline: 'Strategic Airport Corridor Living with Flexible Milestone Payment Plans',
+          developerName: 'Gallant Grace Properties Limited',
+          name: 'Love Gate Estate, Dei-Dei, Abuja',
+          slug: 'love-gate-dei-dei',
+          tagline: 'Now Selling · FCDA R of O · Flexible Payment Plan — ...Hub of Trust and Comfort',
           description:
-            'Love Gate Estate along Dei-Dei / Airport Road corridor combines modern residential plots with rapid capital appreciation, verified allocation surveys, and gated community management.',
+            'Now selling from Gallant Grace Properties Limited (RC: 7651567) — Love Gate Estate is located Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja. Backed by an FCDA R of O with a Flexible Payment Plan.',
           locationState: 'FCT Abuja',
           locationCity: 'Abuja',
-          district: 'Airport Road / Dei-Dei',
-          heroImage: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&auto=format&fit=crop&q=80',
+          district: 'Dei-Dei (Dantata Bridge)',
+          heroImage: '/assets/aistudio/diedie5_91b89769.jpeg',
           startingPrice: '2500000.00',
           plotSizesAvailable: ['180sqm', '250sqm', '450sqm', '500sqm'],
           status: 'SELLING',
-          amenities: ['Gated Entry', 'Electrification Grid', 'Estate Waterworks', 'Green Recreation Park'],
-          totalPlots: 45,
+          amenities: [
+            'FCDA R of O Title',
+            'Flexible Payment Plan',
+            '180sqm · 2-Bed Terrace Duplex + Attached BQ (₦2.5M)',
+            '250sqm · 4-Bed Terrace Duplex (₦3M)',
+            '450sqm · 3-Bed Detached Penthouse/Bungalow + BQ (₦4.5M)',
+            '500sqm · 4-Bed Detached Duplex + Detached BQ (₦5M)',
+          ],
+          totalPlots: 36,
           availablePlots: 24,
-          reservedPlots: 6,
-          soldPlots: 15,
-          developerVerified: true,
-        },
-        {
-          id: 'estate-oakridge',
-          developerId: 'dev-apex',
-          developerName: 'Apex Urban Homes Nigeria',
-          name: 'Oakridge Garden Estate, Epe',
-          slug: 'oakridge-garden-epe',
-          tagline: 'Master-Planned Eco-Residential Community in the Lekki-Epe Growth Belt',
-          description:
-            'Oakridge Garden Estate offers verified C-of-O residential and commercial plots in Epe, Lagos State with smart drainage, paved roads, and investor-ready documentation.',
-          locationState: 'Lagos State',
-          locationCity: 'Lagos',
-          district: 'Epe / Ibeju-Lekki',
-          heroImage: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&auto=format&fit=crop&q=80',
-          startingPrice: '8500000.00',
-          plotSizesAvailable: ['300sqm', '500sqm', '600sqm'],
-          status: 'SELLING',
-          amenities: ['C-of-O Title', 'CCTV Gatehouse', 'Fibre Internet Ducts', 'Recreational Clubhouse'],
-          totalPlots: 62,
-          availablePlots: 31,
-          reservedPlots: 9,
-          soldPlots: 22,
-          developerVerified: true,
-        },
-        {
-          id: 'estate-emerald',
-          developerId: 'dev-capital',
-          developerName: 'Capital Crest Developments',
-          name: 'Emerald Heights, Guzape II',
-          slug: 'emerald-heights-guzape',
-          tagline: 'Executive Hilltop Plots Overlooking Central Abuja',
-          description:
-            'Emerald Heights in Guzape II provides premium low-density residential plots with underground power cabling, dedicated water reservoirs, and strict architectural controls.',
-          locationState: 'FCT Abuja',
-          locationCity: 'Abuja',
-          district: 'Guzape II',
-          heroImage: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&auto=format&fit=crop&q=80',
-          startingPrice: '28000000.00',
-          plotSizesAvailable: ['500sqm', '750sqm', '1000sqm'],
-          status: 'SELLING',
-          amenities: ['Underground Power', 'Biometric Access', 'Tarred Boulevards', 'Estate Facility Office'],
-          totalPlots: 35,
-          availablePlots: 16,
-          reservedPlots: 5,
-          soldPlots: 14,
+          reservedPlots: 7,
+          soldPlots: 5,
           developerVerified: true,
         },
       ];
@@ -598,6 +531,46 @@ export async function ensureAuthSeeded(): Promise<void> {
           soldPlots: 200,
         })
         .where(and(eq(estates.id, 'estate-velvet-villa'), sql`${estates.totalPlots} < 1000`));
+
+      // Sync Love Gate Estate to Gallant Grace Properties Limited & approved prototype details (no contact details)
+      await db
+        .update(developers)
+        .set({
+          name: 'Gallant Grace Properties Limited',
+          slug: 'gallant-grace-properties',
+          contactPerson: 'Gallant Grace Properties Limited (RC: 7651567)',
+          businessEmail: '',
+          phone: '',
+          address: 'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+          totalPlotsManaged: 36,
+        })
+        .where(eq(developers.id, 'dev-lovegate'));
+
+      await db
+        .update(estates)
+        .set({
+          developerName: 'Gallant Grace Properties Limited',
+          name: 'Love Gate Estate, Dei-Dei, Abuja',
+          district: 'Dei-Dei (Dantata Bridge)',
+          heroImage: '/assets/aistudio/diedie5_91b89769.jpeg',
+          startingPrice: '2500000.00',
+          plotSizesAvailable: ['180sqm', '250sqm', '450sqm', '500sqm'],
+          totalPlots: 36,
+          availablePlots: 24,
+          reservedPlots: 7,
+          soldPlots: 5,
+        })
+        .where(eq(estates.id, 'estate-love-gate'));
+
+      // Remove deprecated mock estates if present from earlier seeds
+      for (const obsoleteId of [
+        'estate-oakridge',
+        'estate-emerald',
+        'estate-cedar-crest',
+        'estate-silver-valley',
+      ]) {
+        await db.delete(estates).where(eq(estates.id, obsoleteId)).catch(() => {});
+      }
 
       // 2. Seed non-admin demo accounts with scrypt password hashes
       const demoAccounts: Array<{
@@ -898,18 +871,18 @@ export async function ensureAuthSeeded(): Promise<void> {
                 userId: folakeUser.id,
                 developerId: 'dev-lovegate',
                 estateId: 'estate-love-gate',
-                estateName: 'Love Gate Estate, Airport Road',
+                estateName: 'Love Gate Estate, Dei-Dei, Abuja',
                 plotRef: 'LG-A05',
                 plotSizeSqm: 450,
                 dimensions: '18m x 25m',
                 agreedPrice: '4500000.00',
                 amountPaid: '4500000.00',
                 outstandingBalance: '0.00',
-                paymentPlan: 'Outright',
+                paymentPlan: 'Flexible Payment Plan',
                 paymentStatus: 'FULLY_PAID_VERIFIED',
                 allocationStatus: 'OCCUPIED_TENANT',
                 passportId: 'SHN-PASS-LG-2026-0019',
-                assignedBy: 'Love Gate Properties (Estate Office)',
+                assignedBy: 'Gallant Grace Properties Limited',
               },
             ])
             .onConflictDoNothing({ target: clientAllocations.passportId });

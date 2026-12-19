@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
 import { EstateDocument, Plot } from '../../types';
 import { getDocumentsForScope } from '../../utils/estateDocuments';
-import { getPlotPrototype, VELVET_VILLA_ASSETS } from '../../utils/plotPrototypes';
+import { getPlotPrototype, VELVET_VILLA_ASSETS, LOVE_GATE_ASSETS } from '../../utils/plotPrototypes';
 import { PropertyDocumentsModal } from './PropertyDocumentsModal';
 import { PlotDetailPage } from './PlotDetailPage';
 import { VelvetVilla3DLayout } from './VelvetVilla3DLayout';
@@ -135,20 +135,15 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
   const isVelvetVilla =
     estate.id === 'estate-velvet-villa' ||
     estate.name.toLowerCase().includes('velvet villa');
+  const isLoveGate =
+    estate.id === 'estate-love-gate' ||
+    estate.name.toLowerCase().includes('love gate');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxZoom, setLightboxZoom] = useState<number>(1);
+  const [loveGateLayoutOpen, setLoveGateLayoutOpen] = useState<boolean>(false);
 
   const velvetGalleryItems = useMemo(
     () => [
-      {
-        id: 'flyer',
-        title: 'Official Velvet Villa Price & Facilities Flyer',
-        badge: 'FCDA Approved · Apo Gude',
-        subtitle:
-          '250 SQM Terrace Duplex (₦7M) · 350 SQM Semi-Detached (₦9.8M) · 500 SQM Fully Detached (₦14M)',
-        src: VELVET_VILLA_ASSETS.officialFlyer,
-        actionLabel: 'Inspect 250 / 350 / 500 sqm Prototypes',
-      },
       {
         id: 'aerial',
         title: 'Velvet Villa 30-Hectare 3D Aerial View Masterplan',
@@ -175,6 +170,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
     setActivePlotDetail(null);
     setLightboxIndex(null);
     setLightboxZoom(1);
+    setLoveGateLayoutOpen(false);
   }, [estateId]);
 
   const openFullPlotDetails = (plot: Plot) => {
@@ -359,27 +355,49 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
       tabLabel: '2  Developer Profile',
       eyebrowLeft: 'COMPANY IN CHARGE OF ESTATE LAND',
       eyebrowMid: developer?.status === 'ACTIVE' ? 'Verified Partner Developer' : 'Registered Partner',
-      eyebrowRight: `Onboarded ${developer?.registrationDate || '2026'}`,
+      eyebrowRight: isLoveGate ? 'RC: 7651567' : `Onboarded ${developer?.registrationDate || '2026'}`,
       title: estate.developerName,
-      subtitle: `Direct Land Custodian & Development Sponsor for ${estate.name}`,
-      description: `${estate.developerName} holds the statutory development mandate for ${estate.name}, headquartered at ${developer?.address || `${estate.locationCity}, Nigeria`}. Led by ${developer?.contactPerson || 'Executive Management'}, every plot allocation, deed of assignment, and civil engineering milestone is audited directly under their corporate title.`,
-      cards: [
-        {
-          label: 'MANAGING LEAD',
-          value: developer?.contactPerson || 'Authorized Directorate',
-          sub: developer?.businessEmail || 'Verified Corporate Desk',
-        },
-        {
-          label: 'PORTFOLIO TRACK RECORD',
-          value: `${(developer?.totalPlotsManaged || estate.totalPlots).toLocaleString()} Managed Plots`,
-          sub: `${developer?.estatesCount || 1} Active Masterplanned Estate(s)`,
-        },
-        {
-          label: 'DIRECT OFFICE LINE',
-          value: developer?.phone || '+234 800 000 0000',
-          sub: `${developer?.subscriptionPlan || 'Enterprise'} Verification Tier`,
-        },
-      ],
+      subtitle: isLoveGate
+        ? '...Hub of Trust and Comfort'
+        : `Direct Land Custodian & Development Sponsor for ${estate.name}`,
+      description: isLoveGate
+        ? `${estate.developerName} (RC: 7651567) is the developer of Love Gate Estate, located Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja. Backed by FCDA R of O with a Flexible Payment Plan.`
+        : `${estate.developerName} holds the statutory development mandate for ${estate.name}, headquartered at ${developer?.address || `${estate.locationCity}, Nigeria`}. Led by ${developer?.contactPerson || 'Executive Management'}, every plot allocation, deed of assignment, and civil engineering milestone is audited directly under their corporate title.`,
+      cards: isLoveGate
+        ? [
+            {
+              label: 'REGISTRATION',
+              value: 'RC: 7651567',
+              sub: 'Gallant Grace Properties Limited',
+            },
+            {
+              label: 'TITLE DOCUMENT',
+              value: 'FCDA R of O',
+              sub: 'Right of Occupancy',
+            },
+            {
+              label: 'PAYMENT TERMS',
+              value: 'Flexible Payment Plan',
+              sub: 'Multiple Plot Size Prototypes',
+            },
+          ]
+        : [
+            {
+              label: 'MANAGING LEAD',
+              value: developer?.contactPerson || 'Authorized Directorate',
+              sub: developer?.businessEmail || 'Verified Corporate Desk',
+            },
+            {
+              label: 'PORTFOLIO TRACK RECORD',
+              value: `${(developer?.totalPlotsManaged || estate.totalPlots).toLocaleString()} Managed Plots`,
+              sub: `${developer?.estatesCount || 1} Active Masterplanned Estate(s)`,
+            },
+            {
+              label: 'DIRECT OFFICE LINE',
+              value: developer?.phone || '+234 800 000 0000',
+              sub: `${developer?.subscriptionPlan || 'Enterprise'} Verification Tier`,
+            },
+          ],
     },
     {
       id: 'documents',
@@ -489,10 +507,15 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
             {[
               ...(isVelvetVilla
                 ? [
-                    { id: 'velvet-official-gallery', label: 'Masterplan & Flyer' },
+                    { id: 'velvet-official-gallery', label: 'Masterplan & Layout' },
                     { id: 'velvet-prototype-walkthrough', label: 'Prototype Walkthrough' },
                     { id: 'velvet-3d-land-layout', label: '3D Land Size' },
                     { id: 'atasun-group-profile', label: 'Atasun Group' },
+                  ]
+                : isLoveGate
+                ? [
+                    { id: 'lovegate-official-prototype', label: 'Building Prototypes' },
+                    { id: 'lovegate-site-layout', label: 'Site Layout' },
                   ]
                 : []),
               { id: 'cadastral-board', label: 'Cadastral Map' },
@@ -695,7 +718,174 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
           </div>
         </section>
 
-        {/* 1B. VELVET VILLA OFFICIAL CLICKABLE MEDIA GALLERY + EXTRACTED FLYER PROTOTYPES */}
+        {/* 1B-LG. LOVE GATE ESTATE APPROVED BUILDING PROTOTYPES BY PLOT SIZE (NO CONTACT DETAILS) */}
+        {isLoveGate && (
+          <section
+            id="lovegate-official-prototype"
+            className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6 scroll-mt-28"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-sky-600">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Gallant Grace Properties Limited · RC: 7651567</span>
+                  <span>·</span>
+                  <span>FCDA R of O</span>
+                </div>
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-display mt-0.5">
+                  Love Gate Estate — Approved Building Prototypes by Plot Size
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Site Location: Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja · Flexible Payment Plan
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollToSection('plot-directory')}
+                className="px-3.5 py-2 bg-[#0b1526] hover:bg-sky-600 text-white text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+              >
+                <span>Browse Available Plots →</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                {
+                  size: 180,
+                  label: '180 SQM',
+                  type: '2 Bedroom Terrace Duplex + Attached BQ',
+                  price: '₦2.5M',
+                  code: 'LG-PROTO-180',
+                  image: LOVE_GATE_ASSETS.proto180,
+                },
+                {
+                  size: 250,
+                  label: '250 SQM',
+                  type: '4 Bedroom Terrace Duplex',
+                  price: '₦3M',
+                  code: 'LG-PROTO-250',
+                  image: LOVE_GATE_ASSETS.proto250,
+                },
+                {
+                  size: 450,
+                  label: '450 SQM',
+                  type: '3 Bedroom Fully Detached Penthouse + BQ',
+                  price: '₦4.5M',
+                  code: 'LG-PROTO-450P',
+                  image: LOVE_GATE_ASSETS.proto450Penthouse,
+                  match: 'penthouse',
+                },
+                {
+                  size: 450,
+                  label: '450 SQM',
+                  type: '3 Bedroom Fully Detached Bungalow + BQ',
+                  price: '₦4.5M',
+                  code: 'LG-PROTO-450B',
+                  image: LOVE_GATE_ASSETS.proto450Bungalow,
+                  match: 'bungalow',
+                },
+                {
+                  size: 500,
+                  label: '500 SQM',
+                  type: '4 Bedroom Fully Detached Duplex + Detached BQ',
+                  price: '₦5M',
+                  code: 'LG-PROTO-500',
+                  image: LOVE_GATE_ASSETS.proto500,
+                },
+              ].map((proto) => (
+                <button
+                  key={`${proto.size}-${proto.code}`}
+                  type="button"
+                  onClick={() => {
+                    const matched =
+                      estatePlots.find(
+                        (p) =>
+                          p.sizeSqm === proto.size &&
+                          (!proto.match || p.category.toLowerCase().includes(proto.match))
+                      ) || estatePlots.find((p) => p.sizeSqm === proto.size);
+                    if (matched) openFullPlotDetails(matched);
+                  }}
+                  className="group text-left rounded-2xl border border-slate-200 hover:border-sky-400 overflow-hidden bg-slate-50 hover:bg-white shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div className="relative aspect-[16/9] bg-slate-900 overflow-hidden">
+                    <img
+                      src={proto.image}
+                      alt={`${proto.label} ${proto.type}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent" />
+                    <div className="absolute top-2.5 left-2.5 bg-[#0b1526]/90 text-white font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded border border-white/15">
+                      {proto.label}
+                    </div>
+                    <div className="absolute top-2.5 right-2.5 bg-sky-600 text-white font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded">
+                      {proto.price}
+                    </div>
+                    <div className="absolute bottom-2.5 left-3 right-3 text-white">
+                      <div className="text-xs font-extrabold leading-snug">{proto.type}</div>
+                    </div>
+                  </div>
+                  <div className="p-3.5 flex items-center justify-between text-xs">
+                    <div>
+                      <div className="font-mono text-[10px] text-slate-500">{proto.code}</div>
+                      <div className="font-semibold text-emerald-700">FCDA R of O</div>
+                    </div>
+                    <span className="font-bold text-sky-700 inline-flex items-center gap-1">
+                      Inspect Plot <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Official Proposed Site Layout for Gallant Grace Love Gate Estate */}
+            <div
+              id="lovegate-site-layout"
+              className="pt-5 border-t border-slate-100 scroll-mt-28 space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-sky-600">
+                    <Images className="w-3.5 h-3.5" />
+                    <span>Official Subdivision Map</span>
+                    <span>·</span>
+                    <span>Click to Expand &amp; Zoom</span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 font-display mt-0.5">
+                    Proposed Site Layout — Love Gate Estate, Dei-Dei, Abuja
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoveGateLayoutOpen(true);
+                    setLightboxZoom(1);
+                  }}
+                  className="px-3.5 py-2 bg-[#0b1526] hover:bg-sky-600 text-white text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Inspect Site Layout Fullscreen</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setLoveGateLayoutOpen(true);
+                  setLightboxZoom(1);
+                }}
+                className="group w-full rounded-2xl border border-slate-200 hover:border-sky-400 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer block p-2 sm:p-4"
+              >
+                <img
+                  src={LOVE_GATE_ASSETS.siteLayout}
+                  alt="Proposed Site Layout for Gallant Grace Love Gate Estate Dei-Dei Abuja"
+                  className="w-full max-h-[580px] object-contain mx-auto rounded-lg transition-transform duration-300 group-hover:scale-[1.01]"
+                />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* 1B. VELVET VILLA OFFICIAL MASTERPLAN GALLERY + APPROVED PROTOTYPES */}
         {isVelvetVilla && (
           <section
             id="velvet-official-gallery"
@@ -710,7 +900,7 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                   <span>Click Any Visual To Inspect Full-Screen</span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-display mt-0.5">
-                  Velvet Villa Apo Gude — Official Flyer, 3D Aerial Masterplan & Coloured Layout
+                  Velvet Villa Apo Gude — 3D Aerial Masterplan & Coloured Layout
                 </h2>
               </div>
               <button
@@ -722,8 +912,8 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
               </button>
             </div>
 
-            {/* 3 Clickable Official Attached Images */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* 2 Clickable Official Masterplan & Layout Images */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {velvetGalleryItems.map((item, idx) => (
                 <button
                   key={item.id}
@@ -766,13 +956,13 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
               ))}
             </div>
 
-            {/* Extracted Prototypes Directly From the Velvet Villa Flyer */}
+            {/* Approved Building Prototypes by Plot Size */}
             <div className="pt-5 border-t border-slate-100">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-widest text-sky-600 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Extracted From Official Velvet Villa Flyer</span>
+                    <span>Official Velvet Villa Prototypes</span>
                   </div>
                   <h3 className="text-base font-extrabold text-slate-900 font-display mt-0.5">
                     Approved Building Prototypes by Plot Size (Click Any Prototype to Inspect Plots)
@@ -1671,56 +1861,105 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
               </p>
 
               {/* Developer Key Profile Grid */}
-              <div className="space-y-2.5 text-xs mb-5">
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <User className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-                      Principal Contact / Managing Director
-                    </span>
-                    <strong className="text-slate-900">
-                      {developer?.contactPerson || 'Authorized Executive Board'}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-                      Corporate Headquarters Address
-                    </span>
-                    <strong className="text-slate-900">
-                      {developer?.address || `${estate.district}, ${estate.locationCity}`}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <Phone className="w-4 h-4 text-sky-600 shrink-0" />
-                    <div className="min-w-0">
+              {isLoveGate ? (
+                <div className="space-y-2.5 text-xs mb-5">
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <BadgeCheck className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <div>
                       <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-                        Official Phone
+                        Corporate Registration &amp; Motto
                       </span>
-                      <strong className="text-slate-900 font-mono text-[11px] truncate block">
-                        {developer?.phone || '+234 800 000 0000'}
+                      <strong className="text-slate-900">
+                        Gallant Grace Properties Limited (RC: 7651567) — ...Hub of Trust and Comfort
                       </strong>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <Mail className="w-4 h-4 text-sky-600 shrink-0" />
-                    <div className="min-w-0">
+
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <div>
                       <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-                        Official Email
+                        Estate Site Location
                       </span>
-                      <strong className="text-slate-900 text-[11px] truncate block">
-                        {developer?.businessEmail || 'info@developer.ng'}
+                      <strong className="text-slate-900">
+                        Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja
                       </strong>
                     </div>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                          Title Document
+                        </span>
+                        <strong className="text-slate-900">FCDA R of O</strong>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Clock className="w-4 h-4 text-sky-600 shrink-0" />
+                      <div>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                          Payment Terms
+                        </span>
+                        <strong className="text-slate-900">Flexible Payment Plan</strong>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-2.5 text-xs mb-5">
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <User className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                        Principal Contact / Managing Director
+                      </span>
+                      <strong className="text-slate-900">
+                        {developer?.contactPerson || 'Authorized Executive Board'}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                        Corporate Headquarters Address
+                      </span>
+                      <strong className="text-slate-900">
+                        {developer?.address || `${estate.district}, ${estate.locationCity}`}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Phone className="w-4 h-4 text-sky-600 shrink-0" />
+                      <div className="min-w-0">
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                          Official Phone
+                        </span>
+                        <strong className="text-slate-900 font-mono text-[11px] truncate block">
+                          {developer?.phone || '+234 800 000 0000'}
+                        </strong>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <Mail className="w-4 h-4 text-sky-600 shrink-0" />
+                      <div className="min-w-0">
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                          Official Email
+                        </span>
+                        <strong className="text-slate-900 text-[11px] truncate block">
+                          {developer?.businessEmail || 'info@developer.ng'}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Track Record KPIs */}
               <div className="grid grid-cols-3 gap-2.5 mb-5">
@@ -2513,6 +2752,80 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
         initialDocId={docsInitialId}
       />
 
+      {/* Interactive Fullscreen Image Lightbox for Love Gate Estate Proposed Site Layout */}
+      {isLoveGate && loveGateLayoutOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex flex-col"
+          onClick={() => setLoveGateLayoutOpen(false)}
+        >
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[#0b1526] border-b border-white/10 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-sky-400">
+                Gallant Grace Properties Limited · RC: 7651567 · Dei-Dei, Abuja
+              </div>
+              <div className="text-sm sm:text-base font-bold truncate">
+                Proposed Site Layout — Love Gate Estate
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLightboxZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer"
+                title="Zoom Out"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className="text-xs font-mono text-sky-300 w-12 text-center">
+                {Math.round(lightboxZoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightboxZoom((z) => Math.min(2.5, +(z + 0.25).toFixed(2)))}
+                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer"
+                title="Zoom In"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightboxZoom(1)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setLoveGateLayoutOpen(false)}
+                className="p-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                title="Close Viewer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={LOVE_GATE_ASSETS.siteLayout}
+              alt="Proposed Site Layout for Gallant Grace Love Gate Estate Dei-Dei Abuja"
+              style={{
+                transform: `scale(${lightboxZoom})`,
+                transformOrigin: 'center center',
+              }}
+              className="max-h-[82vh] max-w-[94vw] object-contain rounded-xl bg-white shadow-2xl border border-white/15 transition-transform duration-200 p-2"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Interactive Fullscreen Image Lightbox for Clickable Velvet Villa Gallery */}
       {isVelvetVilla && lightboxIndex !== null && velvetGalleryItems[lightboxIndex] && (
         <div
@@ -2636,14 +2949,10 @@ export const EstateDetailPage: React.FC<EstateDetailPageProps> = ({
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  {thumb.id === 'flyer'
-                    ? '1. Flyer'
-                    : thumb.id === 'aerial'
-                    ? '2. 3D Aerial'
-                    : '3. Coloured Layout'}
+                  {thumb.id === 'aerial' ? '1. 3D Aerial' : '2. Coloured Layout'}
                 </button>
               ))}
-              {lightboxIndex === 2 && (
+              {lightboxIndex === 1 && (
                 <button
                   type="button"
                   onClick={() => {

@@ -122,7 +122,11 @@ export interface Plot {
   dimensions: string; // e.g. "15m x 23.3m"
   priceApproved: number; // 7,000,000, 9,800,000, 14,000,000
   status: PlotStatus;
-  category: 'Residential Regular' | 'Residential Corner Piece' | 'Commercial Boulevard';
+  category:
+    | 'Residential Regular'
+    | 'Residential Corner Piece'
+    | 'Commercial Boulevard'
+    | (string & {});
   paymentOptions: string[];
   currentReservationId?: string;
   buyerName?: string;

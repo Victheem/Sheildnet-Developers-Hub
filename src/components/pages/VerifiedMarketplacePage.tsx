@@ -32,7 +32,11 @@ import velvetDetachedImg from '../../assets/images/velvet_flyer_detached_500_179
 import velvetSemiDetImg from '../../assets/images/velvet_flyer_semidet_350_1796905197529.jpg';
 import velvetTerraceImg from '../../assets/images/velvet_flyer_terrace_250_1796905200372.jpg';
 import commercialPlazaImg from '../../assets/images/prototype_commercial_plaza_1796882050313.jpg';
-import lekkiEstateImg from '../../assets/images/cedar_crest_lekki_1794323126371.jpg';
+const LOVE_GATE_PROTO_180_IMG = '/assets/aistudio/diedie1_cd052190.jpeg';
+const LOVE_GATE_PROTO_250_IMG = '/assets/aistudio/diedie2_f76a2177.jpeg';
+const LOVE_GATE_PROTO_450_PENTHOUSE_IMG = '/assets/aistudio/diedie3_8caf312a.jpeg';
+const LOVE_GATE_PROTO_450_BUNGALOW_IMG = '/assets/aistudio/diedie4_92157534.jpeg';
+const LOVE_GATE_PROTO_500_IMG = '/assets/aistudio/diedie5_91b89769.jpeg';
 
 export type MarketAssetCategory = 'ALL' | 'LAND' | 'HOUSE' | 'COMMERCIAL';
 
@@ -118,32 +122,82 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     ],
   },
   {
-    id: 'mkt-guzape-terraces',
-    title: '4-Bedroom Contemporary Smart Terrace Duplex',
-    category: 'HOUSE',
-    categoryLabel: 'Finished House',
+    id: 'mkt-lg-500-duplex',
+    title: 'Love Gate Estate 500 sqm — 4 Bedroom Fully Detached Duplex + Detached BQ',
+    category: 'LAND',
+    categoryLabel: 'Verified Estate Prototype',
     city: 'Abuja',
-    district: 'Guzape District',
-    priceNgn: 92000000,
-    sizeSqm: 310,
+    district: 'Dei-Dei (Dantata Bridge)',
+    priceNgn: 5000000,
+    sizeSqm: 500,
     bedrooms: 4,
-    bathrooms: 5,
-    parkingBays: 3,
-    titleType: 'FCDA C of O & Building Approval',
-    registryRef: 'FCDA/GZP/TR-4012',
-    sellerName: 'Capital Crest Developers',
-    estateId: 'estate-silver-valley',
-    availabilityLabel: '4 Units Left',
+    titleType: 'FCDA R of O',
+    registryRef: 'FCDA/ROFO/DEI-DEI-LG500',
+    sellerName: 'Gallant Grace Properties Limited',
+    estateId: 'estate-love-gate',
+    availabilityLabel: 'Now Selling',
     paymentPlanAvailable: true,
     featured: true,
-    image: smartTerracesImg,
+    image: LOVE_GATE_PROTO_500_IMG,
     summary:
-      'Architect-designed 4-bedroom smart terrace duplex with warm timber façade louvers, private balconies, en-suite bedrooms, and serene hillside views in Guzape.',
+      'Official 500 sqm allocation at Love Gate Estate, located Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja. Prototype approved for a 4 Bedroom Fully Detached Duplex + Detached BQ with FCDA R of O and Flexible Payment Plan.',
     highlights: [
-      'Full Development Control building plan & completion certificate',
-      'Gated enclave with 24-hour armed security & treated central water',
-      'High rental yield zone (projected ₦8M–₦10M annual corporate lease)',
-      'Structured 6-month milestone payment option accepted',
+      'Gallant Grace Properties Limited (RC: 7651567) — ...Hub of Trust and Comfort',
+      'FCDA R of O title document verified',
+      'Flexible Payment Plan available',
+      'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+    ],
+  },
+  {
+    id: 'mkt-lg-450-penthouse',
+    title: 'Love Gate Estate 450 sqm — 3 Bedroom Fully Detached Penthouse + BQ',
+    category: 'LAND',
+    categoryLabel: 'Verified Estate Prototype',
+    city: 'Abuja',
+    district: 'Dei-Dei (Dantata Bridge)',
+    priceNgn: 4500000,
+    sizeSqm: 450,
+    bedrooms: 3,
+    titleType: 'FCDA R of O',
+    registryRef: 'FCDA/ROFO/DEI-DEI-LG450P',
+    sellerName: 'Gallant Grace Properties Limited',
+    estateId: 'estate-love-gate',
+    availabilityLabel: 'Now Selling',
+    paymentPlanAvailable: true,
+    image: LOVE_GATE_PROTO_450_PENTHOUSE_IMG,
+    summary:
+      'Official 450 sqm allocation at Love Gate Estate approved for a 3 Bedroom Fully Detached Penthouse + BQ. Backed by FCDA R of O with a Flexible Payment Plan.',
+    highlights: [
+      'Gallant Grace Properties Limited (RC: 7651567)',
+      'FCDA R of O title document',
+      'Flexible Payment Plan available',
+      'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+    ],
+  },
+  {
+    id: 'mkt-lg-450-bungalow',
+    title: 'Love Gate Estate 450 sqm — 3 Bedroom Fully Detached Bungalow + BQ',
+    category: 'LAND',
+    categoryLabel: 'Verified Estate Prototype',
+    city: 'Abuja',
+    district: 'Dei-Dei (Dantata Bridge)',
+    priceNgn: 4500000,
+    sizeSqm: 450,
+    bedrooms: 3,
+    titleType: 'FCDA R of O',
+    registryRef: 'FCDA/ROFO/DEI-DEI-LG450B',
+    sellerName: 'Gallant Grace Properties Limited',
+    estateId: 'estate-love-gate',
+    availabilityLabel: 'Now Selling',
+    paymentPlanAvailable: true,
+    image: LOVE_GATE_PROTO_450_BUNGALOW_IMG,
+    summary:
+      'Official 450 sqm allocation at Love Gate Estate approved for a 3 Bedroom Fully Detached Bungalow + BQ. Backed by FCDA R of O with a Flexible Payment Plan.',
+    highlights: [
+      'Gallant Grace Properties Limited (RC: 7651567)',
+      'FCDA R of O title document',
+      'Flexible Payment Plan available',
+      'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
     ],
   },
   {
@@ -246,31 +300,55 @@ const VERIFIED_MARKET_LISTINGS: VerifiedMarketListing[] = [
     ],
   },
   {
-    id: 'mkt-lekki-4bed',
-    title: '4-Bedroom Waterfront-Axis Smart Duplex',
-    category: 'HOUSE',
-    categoryLabel: 'Finished House',
-    city: 'Lagos',
-    district: 'Lekki Phase 1',
-    priceNgn: 165000000,
-    sizeSqm: 450,
+    id: 'mkt-lg-250-terrace',
+    title: 'Love Gate Estate 250 sqm — 4 Bedroom Terrace Duplex',
+    category: 'LAND',
+    categoryLabel: 'Verified Estate Prototype',
+    city: 'Abuja',
+    district: 'Dei-Dei (Dantata Bridge)',
+    priceNgn: 3000000,
+    sizeSqm: 250,
     bedrooms: 4,
-    bathrooms: 5,
-    parkingBays: 4,
-    titleType: 'Governor’s Consent (Lagos State)',
-    registryRef: 'LASG/GC/LKK-9042',
-    sellerName: 'Apex Urban Living',
-    estateId: 'estate-cedar-crest',
-    availabilityLabel: '2 Units Remaining',
+    titleType: 'FCDA R of O',
+    registryRef: 'FCDA/ROFO/DEI-DEI-LG250',
+    sellerName: 'Gallant Grace Properties Limited',
+    estateId: 'estate-love-gate',
+    availabilityLabel: 'Now Selling',
     paymentPlanAvailable: true,
-    image: lekkiEstateImg,
+    image: LOVE_GATE_PROTO_250_IMG,
     summary:
-      'Newly built 4-bedroom luxury semi-detached residence in a flood-free, paved Lekki Phase 1 enclave with stamped concrete forecourt, fitted kitchen, and biometric access.',
+      'Official 250 sqm allocation at Love Gate Estate approved for a 4 Bedroom Terrace Duplex. Backed by FCDA R of O with a Flexible Payment Plan.',
     highlights: [
-      'Registered Lagos State Governor’s Consent verified at Alausa',
-      'Elevated drainage engineering & 24-hour estate power backup',
-      'Walk-in master suite, cinema pre-wiring & private rooftop lounge',
-      'Immediate key handover upon outright completion',
+      'Gallant Grace Properties Limited (RC: 7651567)',
+      'FCDA R of O title document',
+      'Flexible Payment Plan available',
+      'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+    ],
+  },
+  {
+    id: 'mkt-lg-180-terrace',
+    title: 'Love Gate Estate 180 sqm — 2 Bedroom Terrace Duplex + Attached BQ',
+    category: 'LAND',
+    categoryLabel: 'Verified Estate Prototype',
+    city: 'Abuja',
+    district: 'Dei-Dei (Dantata Bridge)',
+    priceNgn: 2500000,
+    sizeSqm: 180,
+    bedrooms: 2,
+    titleType: 'FCDA R of O',
+    registryRef: 'FCDA/ROFO/DEI-DEI-LG180',
+    sellerName: 'Gallant Grace Properties Limited',
+    estateId: 'estate-love-gate',
+    availabilityLabel: 'Now Selling',
+    paymentPlanAvailable: true,
+    image: LOVE_GATE_PROTO_180_IMG,
+    summary:
+      'Official 180 sqm allocation at Love Gate Estate approved for a 2 Bedroom Terrace Duplex + Attached BQ. Backed by FCDA R of O with a Flexible Payment Plan.',
+    highlights: [
+      'Gallant Grace Properties Limited (RC: 7651567)',
+      'FCDA R of O title document',
+      'Flexible Payment Plan available',
+      'Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
     ],
   },
   {
@@ -589,7 +667,7 @@ export const VerifiedMarketplacePage: React.FC<VerifiedMarketplacePageProps> = (
               <span aria-hidden="true" className="text-slate-500">·</span>
               <span>AGIS &amp; State Registry Cleared</span>
               <span aria-hidden="true" className="text-slate-500">·</span>
-              <span>Abuja &amp; Lagos</span>
+              <span>Abuja FCT</span>
             </div>
 
             <h1

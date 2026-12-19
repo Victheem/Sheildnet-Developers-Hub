@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { useAuth, DEMO_ACCESS_PIN, WorkspaceRoleKey } from '../../context/AuthContext';
 import { usePlatform } from '../../context/PlatformContext';
-import { PLATFORM_LOGO_SRC } from '../common/Navbar';
+import { PlatformLogo } from '../common/Navbar';
 import {
   ShieldCheck,
   Lock,
@@ -97,7 +97,7 @@ const DEMO_ACCOUNTS = [
     roleHint: 'Velvet Villa / Atasun Group Developer HQ, inventory, CRM & post-payment buyer provisioning (/developer)',
   },
   {
-    label: 'Love Gate Developer (Love Gate Properties)',
+    label: 'Love Gate Developer (Gallant Grace Properties)',
     email: 'director@lovegateestate.ng',
     pass: 'DevDemo!2026',
     roleHint: 'Love Gate Developer HQ, inventory & sales (/developer)',
@@ -399,11 +399,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           )}
 
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="logo-shine-pulse logo-surface bg-white px-4 py-2 rounded-2xl border border-sky-200/80 mb-3">
-              <img
-                src={PLATFORM_LOGO_SRC}
+            <div className="logo-shine-pulse mb-3">
+              <PlatformLogo
                 alt="ShieldNet Hub Logo"
-                className="h-18 sm:h-20 w-auto object-contain"
+                className="h-16 sm:h-18 w-auto object-contain"
               />
             </div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full mb-2">

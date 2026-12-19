@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { useAuth, WorkspaceRoleKey } from '../../context/AuthContext';
-import { PLATFORM_LOGO_SRC } from '../common/Navbar';
+import { PlatformLogo } from '../common/Navbar';
 import {
   Building2,
   Users,
@@ -69,9 +69,8 @@ export const WorkspaceSelectorPage: React.FC<WorkspaceSelectorPageProps> = ({ on
         className="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-10"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center rounded-xl px-3 py-1.5 logo-surface logo-shine-pulse mx-auto mb-4">
-            <img
-              src={PLATFORM_LOGO_SRC}
+          <div className="inline-flex items-center justify-center logo-shine-pulse mx-auto mb-4">
+            <PlatformLogo
               alt="ShieldNet Hub Logo"
               className="h-14 w-auto object-contain"
             />

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth, WorkspaceRoleKey } from './context/AuthContext';
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { Navbar, PLATFORM_LOGO_SRC } from './components/common/Navbar';
+import { Navbar, PLATFORM_LOGO_DARK_SRC } from './components/common/Navbar';
 import { ToastContainer } from './components/common/ToastContainer';
 import { MarketplaceHome } from './components/marketplace/MarketplaceHome';
 import { EstateDetailPage } from './components/marketplace/EstateDetailPage';
@@ -75,12 +75,12 @@ const LogoRevealCard: React.FC<{ label: string; repeatReveal?: boolean }> = ({
       className="pointer-events-none absolute -inset-12 rounded-full bg-sky-500/20 blur-3xl"
     />
 
-    {/* Logo Container with Smooth Rise + Scale Settle */}
+    {/* Background-Free Transparent Logo with Smooth Rise + Scale Settle */}
     <motion.div
       initial={{ opacity: 0, y: 14, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden logo-surface bg-white px-7 py-4 rounded-2xl border border-sky-400/50 shadow-[0_0_50px_rgba(14,165,233,0.28)]"
+      className="relative overflow-hidden drop-shadow-[0_0_32px_rgba(14,165,233,0.35)]"
     >
       {/* Left-to-Right Clip-Path Logo Reveal */}
       <motion.div
@@ -90,26 +90,11 @@ const LogoRevealCard: React.FC<{ label: string; repeatReveal?: boolean }> = ({
         className="relative"
       >
         <img
-          src={PLATFORM_LOGO_SRC}
+          src={PLATFORM_LOGO_DARK_SRC}
           alt="ShieldNet Hub Loading"
-          className="h-20 sm:h-24 w-auto object-contain rounded-lg select-none"
+          className="h-20 sm:h-24 w-auto object-contain select-none"
         />
       </motion.div>
-
-      {/* Luminous Reveal Light Edge Sweeping Across the Logo */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ x: '-130%', opacity: 0 }}
-        animate={{ x: '270%', opacity: [0, 0.95, 0.75, 0] }}
-        transition={{
-          duration: 1.05,
-          delay: 0.12,
-          ease: [0.22, 1, 0.36, 1],
-          repeat: repeatReveal ? Infinity : 0,
-          repeatDelay: 1.1,
-        }}
-        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-20 bg-gradient-to-r from-transparent via-sky-200/85 to-transparent"
-      />
     </motion.div>
 
     {/* Animated Reveal Progress Bar */}

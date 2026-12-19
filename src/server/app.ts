@@ -223,8 +223,8 @@ All prices conform strictly to developer approved price schedule. No unauthorize
 
     case 'Business Intelligence Agent':
       return `[EXECUTIVE BUSINESS INTELLIGENCE DIGEST]
-• Active Estates Under Management: 3 (Velvet Villa Apo Gude, Cedar Crest Lekki, Silver Valley Guzape).
-• Total Inventory: 145 demarcated plots. 64% Available, 18% Reserved, 18% Sold.
+• Active Estates Under Management: 2 (Velvet Villa Apo Gude, Love Gate Estate Dei-Dei).
+• Total Inventory: 1,036 demarcated plots across Velvet Villa (1,000) and Love Gate (36).
 • Lead Conversion Velocity: 14.2% average from enquiry to viewing; 42% from viewing to reservation request.
 • Infrastructure Milestone Velocity: Apo Gude Access Road currently 80% completed; Drainage channels 70% completed.`;
 

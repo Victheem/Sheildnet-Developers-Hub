@@ -584,7 +584,7 @@ export const VelvetVilla3DLayout: React.FC<VelvetVilla3DLayoutProps> = ({
               </div>
             </div>
 
-            {/* Extracted Velvet Villa Flyer Prototype Preview (when residential block selected) */}
+            {/* Velvet Villa Approved Prototype Preview (when residential block selected) */}
             {matchedPlot && matchedPrototype ? (
               <motion.div
                 key={matchedPrototype.id}
@@ -601,7 +601,7 @@ export const VelvetVilla3DLayout: React.FC<VelvetVilla3DLayoutProps> = ({
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
                   <div className="absolute top-2.5 left-2.5 bg-slate-950/80 border border-white/15 px-2 py-0.5 rounded text-[10px] font-bold text-sky-300 inline-flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
-                    <span>Velvet Villa Flyer Prototype</span>
+                    <span>Velvet Villa Approved Prototype</span>
                   </div>
                   <div className="absolute bottom-2.5 left-3 right-3 text-white">
                     <div className="text-xs font-extrabold">{matchedPrototype.shortLabel}</div>

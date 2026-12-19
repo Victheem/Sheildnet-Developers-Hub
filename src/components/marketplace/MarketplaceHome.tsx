@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { PropertyDocumentsModal } from './PropertyDocumentsModal';
 import { AdminMediaShowcase } from './AdminMediaShowcase';
-import { PLATFORM_LOGO_SRC } from '../common/Navbar';
+import { PLATFORM_LOGO_DARK_SRC } from '../common/Navbar';
 
 interface MarketplaceHomeProps {
   onOpenDeveloperModal: () => void;
@@ -33,42 +33,20 @@ const HERO_SLIDES = [
     titlePrefix: 'Find Your Next Property.',
     titleHighlight: 'Own With Confidence.',
     subtitle:
-      'Velvet Villa Estate — 1,000-plot masterplanned development with verified cadastral demarcations, FCDA-aligned documentation, paved roads, and flexible payment milestones.',
+      'Velvet Villa Estate — 1,000-plot masterplanned development with verified Certificate of Occupancy (C of O), paved roads, and extended 18–24 month payment plans.',
     priceTag: 'From ₦7,000,000',
     image: '/src/assets/images/hero_abuja_estate_1794323126147.jpg',
   },
   {
     id: 'slide-love-gate',
     estateId: 'estate-love-gate',
-    badge: 'Airport Road Growth Corridor · Abuja',
-    titlePrefix: 'Smart Land Banking.',
-    titleHighlight: 'Verified Title Security.',
+    badge: 'Now Selling · Dei-Dei, Abuja · FCDA R of O',
+    titlePrefix: 'Love Gate Estate.',
+    titleHighlight: 'Trust & Comfort.',
     subtitle:
-      'Love Gate Estate — masterplanned plots along Airport Road with perimeter fencing, drainage works, and transparent title verification.',
-    priceTag: 'From ₦8,500,000',
-    image: '/src/assets/images/love_gate_estate_1794401207353.jpg',
-  },
-  {
-    id: 'slide-cedar-crest',
-    estateId: 'estate-cedar-crest',
-    badge: 'Coastal Urban Living · Lekki, Lagos',
-    titlePrefix: 'Prime Urban Estates.',
-    titleHighlight: 'Built for Lasting Value.',
-    subtitle:
-      'Cedar Crest Lekki — gated residential living with solar streetlighting, green boulevards, and independently verified developer records.',
-    priceTag: 'From ₦18,000,000',
-    image: '/src/assets/images/cedar_crest_lekki_1794323126371.jpg',
-  },
-  {
-    id: 'slide-silver-valley',
-    estateId: 'estate-silver-valley',
-    badge: 'Executive Enclave · Guzape, Abuja',
-    titlePrefix: 'Signature Residences.',
-    titleHighlight: 'Direct From Developers.',
-    subtitle:
-      'Silver Valley Guzape — hilltop executive residential plots backed by ShieldNet Hub digital Property Passports and live infrastructure tracking.',
-    priceTag: 'From ₦28,000,000',
-    image: '/src/assets/images/silver_valley_guzape_1794323127149.jpg',
+      'Gallant Grace Properties Limited (RC: 7651567) — Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja. Flexible Payment Plan.',
+    priceTag: 'From ₦2,500,000',
+    image: '/assets/aistudio/diedie5_91b89769.jpeg',
   },
 ];
 
@@ -355,9 +333,8 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
                     onChange={(e) => setSearchLocation(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none appearance-none font-medium cursor-pointer"
                   >
-                    <option value="All">All Locations (Abuja & Lagos)</option>
-                    <option value="Abuja">Abuja FCT (Apo Gude & Guzape)</option>
-                    <option value="Lagos">Lagos State (Lekki & Epe)</option>
+                    <option value="All">All Locations (Abuja FCT)</option>
+                    <option value="Abuja">Abuja FCT (Apo Gude &amp; Dei-Dei)</option>
                   </select>
                   <MapPin className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
                 </div>
@@ -462,7 +439,7 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
               Featured Master-Planned Estates
             </h2>
             <p className="text-slate-500 text-sm mt-1 max-w-xl">
-              Discover approved residential and investment properties directly from credentialed developers across Abuja and Lagos.
+              Discover approved residential and investment properties directly from verified developers in Abuja FCT.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -809,9 +786,9 @@ export const MarketplaceHome: React.FC<MarketplaceHomeProps> = ({
       <footer className="bg-slate-900 text-slate-400 py-12 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 border-t border-slate-800 text-xs w-full">
         <div className="w-full flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="logo-shine-pulse logo-surface bg-white px-3 py-1.5 rounded-xl border border-sky-200/80">
+            <div className="logo-shine-pulse">
               <img
-                src={PLATFORM_LOGO_SRC}
+                src={PLATFORM_LOGO_DARK_SRC}
                 alt="ShieldNet Hub"
                 className="h-10 w-auto object-contain"
               />

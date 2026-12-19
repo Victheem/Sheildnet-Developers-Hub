@@ -201,7 +201,7 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
             </div>
           </div>
 
-          {/* Card 2: Love Gate Estate (Love Gate Properties Ltd) */}
+          {/* Card 2: Love Gate Estate (Gallant Grace Properties Limited) */}
           <div className="bg-white rounded-3xl border-2 border-slate-200 hover:border-sky-500 shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden flex flex-col group">
             {/* Visual Header */}
             <div className="relative h-60 bg-slate-900 overflow-hidden">
@@ -215,7 +215,7 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
 
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
                 <span className="text-[11px] font-bold bg-emerald-600 text-white px-3 py-1 rounded-md shadow-sm">
-                  Smart Eco-Luxury Space
+                  Now Selling · FCDA R of O
                 </span>
                 <span className="text-[11px] font-semibold bg-slate-900/80 backdrop-blur-md text-slate-200 px-2.5 py-1 rounded-md border border-white/20">
                   {loveGateDev.subscriptionPlan} Plan
@@ -225,10 +225,10 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
               <div className="absolute bottom-4 left-4 right-4 text-white">
                 <div className="flex items-center gap-1.5 text-xs text-sky-300 font-medium mb-1">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>Airport Road Expressway Corridor, Abuja</span>
+                  <span>Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja</span>
                 </div>
                 <h3 className="text-2xl font-bold font-display">{loveGateEstate.name}</h3>
-                <p className="text-xs text-slate-300 mt-0.5">Developer: {loveGateDev.name}</p>
+                <p className="text-xs text-slate-300 mt-0.5">Developer: {loveGateDev.name} (RC: 7651567)</p>
               </div>
             </div>
 
@@ -315,18 +315,12 @@ export const DeveloperLoginPage: React.FC<DeveloperLoginPageProps> = ({
                       setLoginEmail('info@grandviewestates.ng');
                     } else if (devId === 'dev-lovegate') {
                       setLoginEmail('director@lovegateestate.ng');
-                    } else if (devId === 'dev-apex') {
-                      setLoginEmail('contact@apexurban.com');
-                    } else if (devId === 'dev-capital') {
-                      setLoginEmail('partnerships@capitalcrest.ng');
                     }
                   }}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none bg-slate-50 cursor-pointer"
                 >
-                  <option value="dev-grandview">Velvet Villa, Apo Gude (Grandview Estates Ltd)</option>
-                  <option value="dev-lovegate">Love Gate Estate (Love Gate Properties Ltd)</option>
-                  <option value="dev-apex">Cedar Crest, Lekki (Apex Urban Living)</option>
-                  <option value="dev-capital">Silver Valley, Guzape (Capital Crest Developers)</option>
+                  <option value="dev-grandview">Velvet Villa, Apo Gude (Atasun Group)</option>
+                  <option value="dev-lovegate">Love Gate Estate (Gallant Grace Properties Limited)</option>
                 </select>
               </div>
 

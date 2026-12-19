@@ -4,7 +4,7 @@ import semiDetachedImg from '../assets/images/prototype_350sqm_semidetached_1796
 import detachedVillaImg from '../assets/images/prototype_500sqm_detached_villa_1796882051316.jpg';
 import commercialPlazaImg from '../assets/images/prototype_commercial_plaza_1796882050313.jpg';
 
-// Exact prototypes extracted from the official Velvet Villa Apo Gude Flyer
+// Individual approved building prototypes for Velvet Villa Apo Gude
 import velvetFlyerTerraceImg from '../assets/images/velvet_flyer_terrace_250_1796905200372.jpg';
 import velvetFlyerSemiDetImg from '../assets/images/velvet_flyer_semidet_350_1796905197529.jpg';
 import velvetFlyerDetachedImg from '../assets/images/velvet_flyer_detached_500_1796905202096.jpg';
@@ -46,12 +46,20 @@ export interface PlotPrototypeSpec {
 
 export const VELVET_VILLA_ASSETS = {
   colouredLayout: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_10.42.43_AM__1__497b08ef.jpeg',
-  officialFlyer: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_10.42.44_AM_221bf0dc.jpeg',
   aerial3DMasterplan: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_10.42.43_AM_d1c59cb5.jpeg',
   prototypeWalkthroughVideo: '/assets/aistudio/WhatsApp_Video_2026-12-11_at_1.21.15_AM_864ee51b.mp4',
   flyerTerrace250: velvetFlyerTerraceImg,
   flyerSemiDet350: velvetFlyerSemiDetImg,
   flyerDetached500: velvetFlyerDetachedImg,
+} as const;
+
+export const LOVE_GATE_ASSETS = {
+  proto180: '/assets/aistudio/diedie1_cd052190.jpeg',
+  proto250: '/assets/aistudio/diedie2_f76a2177.jpeg',
+  proto450Penthouse: '/assets/aistudio/diedie3_8caf312a.jpeg',
+  proto450Bungalow: '/assets/aistudio/diedie4_92157534.jpeg',
+  proto500: '/assets/aistudio/diedie5_91b89769.jpeg',
+  siteLayout: '/assets/aistudio/GGLG_layout2_494cbc6b.png',
 } as const;
 
 export const PLOT_PROTOTYPES: Record<PrototypeTierId, PlotPrototypeSpec> = {
@@ -271,8 +279,8 @@ export const PLOT_PROTOTYPES: Record<PrototypeTierId, PlotPrototypeSpec> = {
 
 /**
  * Deterministically maps any plot to its estate-approved architectural prototype.
- * Velvet Villa plots automatically receive the exact building prototypes extracted
- * from the official Velvet Villa Apo Gude flyer (250 sqm, 350 sqm, 500 sqm).
+ * Velvet Villa and Love Gate Estate plots automatically receive their individual
+ * approved building prototype images for each plot size.
  */
 export function getPlotPrototype(
   plot: Pick<Plot, 'sizeSqm' | 'category'> & { estateId?: string; estateName?: string }
@@ -280,8 +288,115 @@ export function getPlotPrototype(
   const isVelvetVilla =
     plot.estateId === 'estate-velvet-villa' ||
     (plot.estateName || '').toLowerCase().includes('velvet villa');
+  const isLoveGate =
+    plot.estateId === 'estate-love-gate' ||
+    (plot.estateName || '').toLowerCase().includes('love gate');
 
   const cat = (plot.category || '').toLowerCase();
+
+  if (isLoveGate) {
+    if (plot.sizeSqm <= 200) {
+      return {
+        ...PLOT_PROTOTYPES.PROTO_TERRACE_250,
+        code: 'LG-PROTO-180',
+        name: '2 Bedroom Terrace Duplex + Attached BQ (180 SQM)',
+        shortLabel: '180 sqm · 2-Bed Terrace Duplex + Attached BQ',
+        tagline:
+          'Love Gate Estate approved prototype — 180 sqm parcel approved for a 2 Bedroom Terrace Duplex + Attached BQ (FCDA R of O).',
+        image: LOVE_GATE_ASSETS.proto180,
+        sizeBandLabel: '180 sqm Plot',
+        buildingType: '2 Bedroom Terrace Duplex + Attached BQ',
+        bedrooms: 2,
+        bathrooms: 3,
+        parkingBays: 2,
+        fcdaPlanApprovalRef: 'FCDA/R-OF-O/LG-180/2026',
+        architecturalHighlights: [
+          'Official Love Gate Estate prototype from Gallant Grace Properties Limited (RC: 7651567)',
+          '2 Bedroom Terrace Duplex with attached BQ on 180 sqm demarcated plot',
+          'Site location: Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+          'Backed by FCDA R of O with Flexible Payment Plan available',
+        ],
+      };
+    }
+    if (plot.sizeSqm <= 300) {
+      return {
+        ...PLOT_PROTOTYPES.PROTO_TERRACE_250,
+        code: 'LG-PROTO-250',
+        name: '4 Bedroom Terrace Duplex (250 SQM)',
+        shortLabel: '250 sqm · 4-Bed Terrace Duplex',
+        tagline:
+          'Love Gate Estate approved prototype — 250 sqm parcel approved for a 4 Bedroom Terrace Duplex (FCDA R of O).',
+        image: LOVE_GATE_ASSETS.proto250,
+        sizeBandLabel: '250 sqm Plot',
+        buildingType: '4 Bedroom Terrace Duplex',
+        bedrooms: 4,
+        bathrooms: 5,
+        parkingBays: 2,
+        fcdaPlanApprovalRef: 'FCDA/R-OF-O/LG-250/2026',
+        architecturalHighlights: [
+          'Official Love Gate Estate prototype from Gallant Grace Properties Limited (RC: 7651567)',
+          '4 Bedroom Terrace Duplex on 250 sqm demarcated plot',
+          'Site location: Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+          'Backed by FCDA R of O with Flexible Payment Plan available',
+        ],
+      };
+    }
+    if (plot.sizeSqm <= 470) {
+      const isBungalow = cat.includes('bungalow');
+      return {
+        ...PLOT_PROTOTYPES.PROTO_SEMIDET_350,
+        code: isBungalow ? 'LG-PROTO-450B' : 'LG-PROTO-450P',
+        name: isBungalow
+          ? '3 Bedroom Fully Detached Bungalow + BQ (450 SQM)'
+          : '3 Bedroom Fully Detached Penthouse + BQ (450 SQM)',
+        shortLabel: isBungalow
+          ? '450 sqm · 3-Bed Fully Detached Bungalow + BQ'
+          : '450 sqm · 3-Bed Fully Detached Penthouse + BQ',
+        tagline: isBungalow
+          ? 'Love Gate Estate approved prototype — 450 sqm parcel approved for a 3 Bedroom Fully Detached Bungalow + BQ (FCDA R of O).'
+          : 'Love Gate Estate approved prototype — 450 sqm parcel approved for a 3 Bedroom Fully Detached Penthouse + BQ (FCDA R of O).',
+        image: isBungalow ? LOVE_GATE_ASSETS.proto450Bungalow : LOVE_GATE_ASSETS.proto450Penthouse,
+        sizeBandLabel: '450 sqm Plot',
+        buildingType: isBungalow
+          ? '3 Bedroom Fully Detached Bungalow + BQ'
+          : '3 Bedroom Fully Detached Penthouse + BQ',
+        bedrooms: 3,
+        bathrooms: 4,
+        parkingBays: 3,
+        fcdaPlanApprovalRef: isBungalow ? 'FCDA/R-OF-O/LG-450B/2026' : 'FCDA/R-OF-O/LG-450P/2026',
+        architecturalHighlights: [
+          'Official Love Gate Estate prototype from Gallant Grace Properties Limited (RC: 7651567)',
+          isBungalow
+            ? '3 Bedroom Fully Detached Bungalow + BQ on 450 sqm demarcated plot'
+            : '3 Bedroom Fully Detached Penthouse + BQ on 450 sqm demarcated plot',
+          'Site location: Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+          'Backed by FCDA R of O with Flexible Payment Plan available',
+        ],
+      };
+    }
+    return {
+      ...PLOT_PROTOTYPES.PROTO_DETACHED_500,
+      code: 'LG-PROTO-500',
+      name: '4 Bedroom Fully Detached Duplex + Detached BQ (500 SQM)',
+      shortLabel: '500 sqm · 4-Bed Fully Detached Duplex + Detached BQ',
+      tagline:
+        'Love Gate Estate approved prototype — 500 sqm parcel approved for a 4 Bedroom Fully Detached Duplex + Detached BQ (FCDA R of O).',
+      image: LOVE_GATE_ASSETS.proto500,
+      sizeBandLabel: '500 sqm Plot',
+      buildingType: '4 Bedroom Fully Detached Duplex + Detached BQ',
+      bedrooms: 4,
+      bathrooms: 5,
+      parkingBays: 4,
+      fcdaPlanApprovalRef: 'FCDA/R-OF-O/LG-500/2026',
+      architecturalHighlights: [
+        'Official Love Gate Estate prototype from Gallant Grace Properties Limited (RC: 7651567)',
+        '4 Bedroom Fully Detached Duplex + Detached BQ on 500 sqm demarcated plot',
+        'Site location: Behind Tipper Garage, After Grace City Estate, Dantata Bridge Dei-Dei, Abuja',
+        'Backed by FCDA R of O with Flexible Payment Plan available',
+      ],
+    };
+  }
+
   if (cat.includes('commercial')) {
     return PLOT_PROTOTYPES.PROTO_COMMERCIAL;
   }

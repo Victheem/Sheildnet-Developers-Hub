@@ -28,7 +28,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
 }) => {
   const { estates } = usePlatform();
 
-  const [locationFilter, setLocationFilter] = useState<'ALL' | 'Abuja' | 'Lagos'>('ALL');
+  const [locationFilter, setLocationFilter] = useState<'ALL' | 'Abuja'>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'SELLING' | 'SOLD_OUT'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [comparingEstates, setComparingEstates] = useState<string[]>([]);
@@ -107,7 +107,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
-              placeholder="Search by estate name, district (e.g. Apo Gude, Guzape, Lekki), or developer..."
+              placeholder="Search by estate name, district (e.g. Apo Gude, Dei-Dei), or developer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
@@ -117,7 +117,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             {/* Location Tabs */}
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              {(['ALL', 'Abuja', 'Lagos'] as const).map((loc) => (
+              {(['ALL', 'Abuja'] as const).map((loc) => (
                 <button
                   key={loc}
                   onClick={() => setLocationFilter(loc)}
@@ -127,7 +127,7 @@ export const ExploreEstatesPage: React.FC<ExploreEstatesPageProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {loc === 'ALL' ? 'All Cities' : loc}
+                  {loc === 'ALL' ? 'All Estates' : 'Abuja FCT'}
                 </button>
               ))}
             </div>
